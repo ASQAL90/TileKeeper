@@ -49,6 +49,8 @@
     <Compile Include="UpdateAndEnableFlagsTests.cs" />
     <Compile Include="PositionTargetsTests.cs" />
     <Compile Include="LaunchTargetsTests.cs" />
+    <Compile Include="ConfigSanitizerTests.cs" />
+    <Compile Include="ConfigRepairTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\src\TileKeeper\TileKeeper.csproj">

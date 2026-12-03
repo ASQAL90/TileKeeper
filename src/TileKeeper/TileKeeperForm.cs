@@ -718,7 +718,70 @@ namespace TileKeeper
         /// </summary>
         private void InitializeOrReload()
         {
-            WithoutRedraw(this, InitializeOrReloadCore);
+            try
+            {
+                WithoutRedraw(this, InitializeOrReloadCore);
+                return;
+            }
+            catch (Exception ex) when (IsConfigReadFailure(ex))
+            {
+                // The file can be edited (or damaged) while the app runs in the tray. Try one
+                // repair/reload; if that still fails, keep the current UI instead of letting
+                // the exception escape the WinForms message loop.
+                Logger.Log($"InitializeOrReload failed: {ex}");
+
+                if (TryRepairRunningConfig())
+                {
+                    try
+                    {
+                        WithoutRedraw(this, InitializeOrReloadCore);
+                        return;
+                    }
+                    catch (Exception retryEx)
+                    {
+                        Logger.Log($"InitializeOrReload retry failed: {retryEx}");
+                        ex = retryEx;
+                    }
+                }
+
+                MessageBox.Show(
+                    "Could not read the configuration file. The current settings remain unchanged.\n\n" + ex.Message,
+                    "Configuration Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private static bool IsConfigReadFailure(Exception ex) =>
+            ex is ConfigurationErrorsException
+            || ex is System.Xml.XmlException
+            || ex is IOException
+            || ex is UnauthorizedAccessException;
+
+        /// <summary>
+        /// Repairs the exe.config while the form is already running. The config of record is
+        /// only replaced when the file is unreadable; a healthy file is left untouched.
+        /// </summary>
+        private bool TryRepairRunningConfig()
+        {
+            try
+            {
+                string configPath = Application.ExecutablePath + ".config";
+                ConfigRepairOutcome outcome = ConfigRepair.RepairStartup(
+                    configPath,
+                    ConfigRepair.BackupPathFor(configPath),
+                    ConfigRepair.BrokenArchiveDirectory());
+                ConfigurationManager.RefreshSection("appSettings");
+
+                if (outcome == ConfigRepairOutcome.Failed)
+                    return false;
+
+                Logger.Log($"Config repaired while running: {outcome}.");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"Running config repair failed: {ex}");
+                return false;
+            }
         }
 
         private void InitializeOrReloadCore()
@@ -739,13 +802,25 @@ namespace TileKeeper
             // grid badges resolve args from this snapshot, not from the config file.
             RefreshLiveSnapshot();
 
-            // Load process-persistence settings
-            txtCycle.Text   = GetConfigValue("CycleSeconds", "15");
+            // Load process-persistence settings. A non-numeric or out-of-range interval used to
+            // throw FormatException (or start a negative/zero Sleep) on the background thread;
+            // normalise it once and show the value that will actually be used.
+            int cycleSeconds = ConfigSanitizer.NormalizeCycleSeconds(
+                GetConfigValue("CycleSeconds", ConfigDefaults.DefaultCycleSeconds),
+                15, out bool cycleCorrected);
+            txtCycle.Text = cycleSeconds.ToString();
+            if (cycleCorrected)
+                Logger.Log($"CycleSeconds was not a valid 1..3600 value; using {cycleSeconds}.");
             bool.TryParse(ConfigurationManager.AppSettings["EnablePersistRun"], out bool enablePersistRun);
             chkEnablePersist.Checked = enablePersistRun;            
 
             // Load screen-position keeper settings
-            txtCycleScreen.Text = GetConfigValue("CycleKeepScreen", "30");
+            int keepScreenSeconds = ConfigSanitizer.NormalizeCycleSeconds(
+                GetConfigValue("CycleKeepScreen", ConfigDefaults.DefaultCycleKeepScreen),
+                30, out bool keepScreenCorrected);
+            txtCycleScreen.Text = keepScreenSeconds.ToString();
+            if (keepScreenCorrected)
+                Logger.Log($"CycleKeepScreen was not a valid 1..3600 value; using {keepScreenSeconds}.");
             bool.TryParse(ConfigurationManager.AppSettings["EnableCustomPosition"], out bool enableCustomPos);
             chkEnableCustPos.Checked = enableCustomPos;
             bool.TryParse(ConfigurationManager.AppSettings["Screen1AutoFit"], out bool autoFit1);
@@ -814,7 +889,12 @@ namespace TileKeeper
             chkEnableRes.Checked = enableRes;
             txtResWidth.Text  = GetConfigValue("ResolutionWidth", "1920");
             txtResHeight.Text = GetConfigValue("ResolutionHeight", "1080");
-            txtResCycle.Text  = GetConfigValue("ResolutionCheckSeconds", "10");
+            int resolutionSeconds = ConfigSanitizer.NormalizeCycleSeconds(
+                GetConfigValue("ResolutionCheckSeconds", ConfigDefaults.DefaultResolutionCheckSeconds),
+                10, out bool resolutionCorrected);
+            txtResCycle.Text = resolutionSeconds.ToString();
+            if (resolutionCorrected)
+                Logger.Log($"ResolutionCheckSeconds was not a valid 1..3600 value; using {resolutionSeconds}.");
 
             // Registry / Intranet Zone opt-in (default off). Nothing is written unless
             // the user explicitly enables this in the System tab.
@@ -827,9 +907,9 @@ namespace TileKeeper
             chkEnableTerminateProtection.Checked =
                 !bool.TryParse(protectValue, out bool protectProcess) || protectProcess;
 
-            // Convert the config values (seconds) to milliseconds for Thread.Sleep
-            monitorTimer       = int.Parse(txtCycle.Text)       * 1000;
-            keepScreenPosTimer = int.Parse(txtCycleScreen.Text) * 1000;
+            // Convert the normalised config values (seconds) to milliseconds for Thread.Sleep
+            monitorTimer       = cycleSeconds       * 1000;
+            keepScreenPosTimer = keepScreenSeconds  * 1000;
 
             RefreshAllGrids();
             RememberConfigStamp();
@@ -1071,17 +1151,31 @@ namespace TileKeeper
         private List<ProgramEntry> LoadEntriesFromConfig()
         {
             var result = new List<ProgramEntry>();
-            if (string.IsNullOrWhiteSpace(GetConfigValue("ProgramName", "")))
+            string namesCsv = GetConfigValue("ProgramName", "");
+            if (string.IsNullOrWhiteSpace(namesCsv))
                 return result;
 
-            string[] names = GetConfigValue("ProgramName", "").Split(',');
+            string[] names = namesCsv.Split(',');
             string[] paths = SplitProgramPaths(GetConfigValue("ProgramPath", ""));
-            bool[] enabled = ProgramEnableFlags.Parse(GetConfigValue("ProgramEnabled", ""), names.Length);
-            string[] ids = ProgramCatalog.SplitCsv(GetConfigValue("ProgramId", ""));
+            bool[] enabled = ProgramEnableFlags.Parse(
+                GetConfigValue("ProgramEnabled", ""), names.Length, out List<int> unknownEnableRows);
+            // IDs are positional: an empty id in the middle must not shift the later ids onto
+            // the wrong rows. SplitPreserveEmpty keeps those holes.
+            string[] ids = ConfigSanitizer.SplitPreserveEmpty(GetConfigValue("ProgramId", ""));
 
-            for (int i = 0; i < names.Length && i < paths.Length; i++)
-                result.Add(new ProgramEntry(names[i], paths[i], enabled: enabled[i],
-                                            id: i < ids.Length ? ids[i] : null));
+            if (paths.Length != names.Length)
+                Logger.Log($"ProgramPath has {paths.Length} entries but ProgramName has {names.Length}; missing paths load empty and extra paths are ignored.");
+            if (ids.Length != names.Length)
+                Logger.Log($"ProgramId has {ids.Length} entries but ProgramName has {names.Length}; missing ids are regenerated and extra ids are ignored.");
+            if (unknownEnableRows.Count > 0)
+                Logger.Log($"ProgramEnabled has unrecognised values on row(s) {string.Join(", ", unknownEnableRows.Select(r => r + 1))}; treated as enabled.");
+
+            for (int i = 0; i < names.Length; i++)
+            {
+                string path = i < paths.Length ? paths[i] : "";
+                string id = i < ids.Length ? ids[i] : null;
+                result.Add(new ProgramEntry(names[i], path, enabled: enabled[i], id: id));
+            }
             AssignIdentityKeys(result);
             return result;
         }
@@ -1109,16 +1203,26 @@ namespace TileKeeper
                 return result;
 
             string[] names = namesCsv.Split(',');
-            string[] matches = GetConfigValue("PositionProgramMatchLargest", "").Split(',');
-            bool[] enabled = ProgramEnableFlags.Parse(GetConfigValue("PositionProgramEnabled", ""), names.Length);
-            string[] ids = ProgramCatalog.SplitCsv(GetConfigValue("PositionProgramId", ""));
+            string[] matches = ConfigSanitizer.SplitPreserveEmpty(
+                GetConfigValue("PositionProgramMatchLargest", ""));
+            bool[] enabled = ProgramEnableFlags.Parse(
+                GetConfigValue("PositionProgramEnabled", ""), names.Length, out List<int> unknownEnableRows);
+            string[] ids = ConfigSanitizer.SplitPreserveEmpty(
+                GetConfigValue("PositionProgramId", ""));
+
+            if (matches.Length != names.Length)
+                Logger.Log($"PositionProgramMatchLargest has {matches.Length} entries but PositionProgramName has {names.Length}; missing values default to unchecked.");
+            if (ids.Length != names.Length)
+                Logger.Log($"PositionProgramId has {ids.Length} entries but PositionProgramName has {names.Length}; missing ids are regenerated and extra ids are ignored.");
+            if (unknownEnableRows.Count > 0)
+                Logger.Log($"PositionProgramEnabled has unrecognised values on row(s) {string.Join(", ", unknownEnableRows.Select(r => r + 1))}; treated as enabled.");
 
             for (int i = 0; i < names.Length; i++)
             {
-                bool matchLargest = i < matches.Length && matches[i].Trim() == "1";
+                bool matchLargest = i < matches.Length && matches[i] == "1";
+                string id = i < ids.Length ? ids[i] : null;
                 result.Add(new ProgramEntry(names[i], "", matchLargestWindow: matchLargest,
-                                            positionOnly: true, enabled: enabled[i],
-                                            id: i < ids.Length ? ids[i] : null));
+                                            positionOnly: true, enabled: enabled[i], id: id));
             }
             AssignIdentityKeys(result);
             return result;
@@ -1692,12 +1796,10 @@ namespace TileKeeper
         private static void LoadScreenSlots(Dictionary<string, int> slots, List<string> names, string csv)
         {
             slots.Clear();
-            var parts = csv.Split(',');
+            int[] values = ConfigSanitizer.ParseSlots(csv, names.Count);
             for (int i = 0; i < names.Count; i++)
-            {
-                if (i < parts.Length && int.TryParse(parts[i].Trim(), out int v) && v >= 0)
-                    slots[names[i]] = v;
-            }
+                if (values[i] >= 0)
+                    slots[names[i]] = values[i];
         }
 
         private static string SaveScreenSlots(List<string> names, Dictionary<string, int> slots)
@@ -1720,40 +1822,36 @@ namespace TileKeeper
         /// Loads the id→cell pin map, including pins of rows that are currently unchecked.
         /// ScreenNSlots only carries checked rows, so without this a row that was unchecked
         /// lost its cell on Save and its neighbours shifted into the freed tile on reload.
+        /// Only cells 0..8 are accepted; anything else would enlarge the grid past 3×3.
         /// </summary>
         private static void LoadSlotPins(string csv, Dictionary<string, int> slots)
         {
-            if (string.IsNullOrWhiteSpace(csv))
-                return;
-            foreach (string token in SplitConfigList(csv))
-            {
-                int eq = token.IndexOf('=');
-                if (eq <= 0 || eq == token.Length - 1)
-                    continue;
-                string id = token.Substring(0, eq);
-                if (int.TryParse(token.Substring(eq + 1), out int cell) && cell >= 0)
-                    slots[id] = cell;
-            }
+            var pins = ConfigSanitizer.ParseSlotPins(csv, out int rejected);
+            if (rejected > 0)
+                Logger.Log($"Ignored {rejected} invalid Screen slot pin entr{(rejected == 1 ? "y" : "ies")}.");
+
+            foreach (var pair in pins)
+                slots[pair.Key] = pair.Value;
         }
 
         /// <summary>
         /// Loads cells the user cleared on a screen. A stale pin claiming a cleared cell is
         /// dropped so config written by an older build cannot refill a cell the user emptied.
+        /// Only cells 0..8 are accepted.
         /// </summary>
         private static void LoadReservedCells(string csv, HashSet<int> cells, Dictionary<string, int> slots)
         {
             cells.Clear();
-            if (string.IsNullOrWhiteSpace(csv))
-                return;
-            foreach (string token in SplitConfigList(csv))
-            {
-                if (!int.TryParse(token.Trim(), out int cell) || cell < 0)
-                    continue;
+            var reserved = ConfigSanitizer.ParseReservedCells(csv, out int rejected);
+            foreach (int cell in reserved)
                 cells.Add(cell);
-                foreach (var kv in new List<KeyValuePair<string, int>>(slots))
-                    if (kv.Value == cell)
-                        slots.Remove(kv.Key);
-            }
+
+            if (rejected > 0)
+                Logger.Log($"Ignored {rejected} invalid Screen reserved-cell entr{(rejected == 1 ? "y" : "ies")}.");
+
+            foreach (var pair in new List<KeyValuePair<string, int>>(slots))
+                if (cells.Contains(pair.Value))
+                    slots.Remove(pair.Key);
         }
 
         /// <summary>Writes cleared cell indexes in ascending order as a CSV list.</summary>
@@ -1766,16 +1864,12 @@ namespace TileKeeper
             return string.Join(",", indexes);
         }
 
-        /// <summary>Parses a persisted reserved-cell CSV into a set.</summary>
+        /// <summary>Parses a persisted reserved-cell CSV into a set (0..8 only).</summary>
         private static HashSet<int> ParseReservedCellSet(string csv)
         {
-            var cells = new HashSet<int>();
-            if (string.IsNullOrWhiteSpace(csv))
-                return cells;
-            foreach (string token in SplitConfigList(csv))
-                if (int.TryParse(token.Trim(), out int cell) && cell >= 0)
-                    cells.Add(cell);
-            return cells;
+            // Called from the position thread's pre-form fallback; ignore invalid tokens
+            // silently there so a bad config cannot spam the log once per cycle.
+            return ConfigSanitizer.ParseReservedCells(csv, out _);
         }
 
         /// <summary>Stable array form used by the layout resolver and the grid preview.</summary>
@@ -1816,18 +1910,8 @@ namespace TileKeeper
         {
             // Missing/empty slots mean "auto-fill": returning null here made the position loop
             // dereference a null array for a screen whose ScreenNSlots key was never written.
-            var arr = new int[count];
-            for (int i = 0; i < count; i++)
-                arr[i] = -1;
-
-            if (string.IsNullOrWhiteSpace(csv))
-                return arr;
-
-            var parts = csv.Split(',');
-            for (int i = 0; i < count; i++)
-                if (i < parts.Length && int.TryParse(parts[i].Trim(), out int v))
-                    arr[i] = v;
-            return arr;
+            // Only 0..8 are accepted; out-of-range values fall back to auto-fill.
+            return ConfigSanitizer.ParseSlots(csv, count);
         }
 
         /// <summary>
@@ -2230,7 +2314,7 @@ namespace TileKeeper
             int max = -1;
             if (slots != null)
                 foreach (var kv in slots)
-                    if (kv.Value > max)
+                    if (ConfigSanitizer.IsValidCell(kv.Value) && kv.Value > max)
                         max = kv.Value;
             return max + 1;
         }
@@ -2239,16 +2323,9 @@ namespace TileKeeper
         internal static int ReservedCellCount(string pinsCsv)
         {
             int max = -1;
-            if (string.IsNullOrWhiteSpace(pinsCsv))
-                return 0;
-            foreach (string token in SplitConfigList(pinsCsv))
-            {
-                int eq = token.IndexOf('=');
-                if (eq <= 0 || eq == token.Length - 1)
-                    continue;
-                if (int.TryParse(token.Substring(eq + 1), out int cell) && cell > max)
-                    max = cell;
-            }
+            foreach (var pair in ConfigSanitizer.ParseSlotPins(pinsCsv, out _))
+                if (pair.Value > max)
+                    max = pair.Value;
             return max + 1;
         }
 
@@ -2256,10 +2333,9 @@ namespace TileKeeper
         internal static int ReservedCount(string pinsCsv, string reservedCsv)
         {
             int max = ReservedCellCount(pinsCsv) - 1;
-            if (!string.IsNullOrWhiteSpace(reservedCsv))
-                foreach (string token in SplitConfigList(reservedCsv))
-                    if (int.TryParse(token.Trim(), out int cell) && cell > max)
-                        max = cell;
+            foreach (int cell in ConfigSanitizer.ParseReservedCells(reservedCsv, out _))
+                if (cell > max)
+                    max = cell;
             return max + 1;
         }
 
@@ -2914,8 +2990,9 @@ namespace TileKeeper
                         string[] paths = SplitProgramPaths(GetConfigValue("ProgramPath", ""));
                         bool[] enabled = ProgramEnableFlags.Parse(
                             GetConfigValue("ProgramEnabled", ""), names.Length);
-                        for (int i = 0; i < names.Length && i < paths.Length; i++)
-                            rows.Add(new LaunchTargets.Entry(names[i], paths[i], enabled[i]));
+                        for (int i = 0; i < names.Length; i++)
+                            rows.Add(new LaunchTargets.Entry(
+                                names[i], i < paths.Length ? paths[i] : "", enabled[i]));
                     }
 
                     bool.TryParse(ConfigurationManager.AppSettings["EnablePersistRun"], out bool enablePersistRun);
@@ -3348,9 +3425,8 @@ namespace TileKeeper
                 try
                 {
                     bool.TryParse(ConfigurationManager.AppSettings["EnableResolutionHold"], out bool enable);
-                    int checkSeconds = int.TryParse(ConfigurationManager.AppSettings["ResolutionCheckSeconds"], out int s) && s > 0
-                        ? s
-                        : 10;
+                    int checkSeconds = ConfigSanitizer.NormalizeCycleSeconds(
+                        ConfigurationManager.AppSettings["ResolutionCheckSeconds"], 10, out _);
 
                     if (enable)
                     {
@@ -3443,43 +3519,66 @@ namespace TileKeeper
         /// <summary>
         /// Copies the current app.config to <c>%AppData%\TileKeeper\</c> so that
         /// a ClickOnce update (which overwrites the exe directory) does not erase settings.
+        /// A config that cannot be parsed is never copied: that would replace the last healthy
+        /// backup with the broken file the user is trying to recover from.
         /// </summary>
         private void BackupConfig()
         {
             if (Debugger.IsAttached)
                 return;
 
-            string configPath  = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath;
-            if (!System.IO.File.Exists(configPath))
+            try
             {
-                Logger.Log($"BackupConfig skipped — no config file exists yet at {configPath}");
-                return;
+                string configPath = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath;
+                if (!System.IO.File.Exists(configPath))
+                {
+                    Logger.Log($"BackupConfig skipped — no config file exists yet at {configPath}");
+                    return;
+                }
+
+                if (!ConfigRepair.IsReadable(configPath))
+                {
+                    Logger.Log($"BackupConfig skipped — config at {configPath} is not readable.");
+                    return;
+                }
+
+                string backupPath = ConfigRepair.BackupPathFor(configPath);
+                Directory.CreateDirectory(Path.GetDirectoryName(backupPath));
+                System.IO.File.Copy(configPath, backupPath, overwrite: true);
             }
-
-            string backupPath  = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "TileKeeper",
-                Path.GetFileName(configPath));
-
-            Directory.CreateDirectory(Path.GetDirectoryName(backupPath));
-            System.IO.File.Copy(configPath, backupPath, overwrite: true);
+            catch (Exception ex)
+            {
+                // A backup failure must never block Save or Exit.
+                Logger.Log($"BackupConfig failed: {ex.Message}");
+            }
         }
 
         /// <summary>
-        /// Restores the app.config from the <c>%AppData%\TileKeeper\</c> backup.
+        /// Restores the app.config from the <c>%AppData%\TileKeeper\</c> backup. A missing or
+        /// unreadable backup is skipped so it cannot replace a working config.
         /// </summary>
         private void RestoreConfig()
         {
-            string configPath = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath;
-            string backupPath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "TileKeeper",
-                Path.GetFileName(configPath));
-
-            if (System.IO.File.Exists(backupPath))
+            try
             {
+                string configPath = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath;
+                string backupPath = ConfigRepair.BackupPathFor(configPath);
+
+                if (!System.IO.File.Exists(backupPath))
+                    return;
+
+                if (!ConfigRepair.IsReadable(backupPath))
+                {
+                    Logger.Log($"RestoreConfig skipped — backup at {backupPath} is not readable.");
+                    return;
+                }
+
                 System.IO.File.Copy(backupPath, configPath, overwrite: true);
                 ConfigurationManager.RefreshSection("appSettings");
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"RestoreConfig failed: {ex.Message}");
             }
         }
 
@@ -3513,42 +3612,20 @@ namespace TileKeeper
 
         /// <summary>
         /// Ensures every key used by the current version of the application exists in the
-        /// config file. Missing keys are added with an empty default value. The file itself is
-        /// guaranteed to already exist by this point — see Program.Main.
+        /// config file. Missing keys are added with the shared defaults from
+        /// <see cref="ConfigDefaults"/>. The file itself is guaranteed to already exist by this
+        /// point — see Program.Main.
         /// </summary>
         private void EnsureConfigKeys()
         {
-            var requiredKeys = new List<string>
-            {
-                "ProgramName", "ProgramPath", "ProgramEnabled", "ProgramId", "CycleSeconds", "EnablePersistRun",
-                "PositionProgramName", "PositionProgramMatchLargest", "PositionProgramEnabled", "PositionProgramId",
-                "PositionMirrorSeeded",
-                "Screen1", "Screen2", "Screen1AutoFit", "Screen2AutoFit",
-                "Screen1Borderless", "Screen2Borderless",
-                "GridRows1", "GridCols1", "GridRows2", "GridCols2",
-                "Screen1Slots", "Screen2Slots",
-                "Screen1SlotPins", "Screen2SlotPins",
-                "Screen1ReservedCells", "Screen2ReservedCells",
-                "CycleKeepScreen", "EnableCustomPosition",
-                "CpuUsage", "MemUsage", "EnableMonitoring",
-                "EnableResolutionHold", "ResolutionWidth", "ResolutionHeight", "ResolutionCheckSeconds",
-                "EnableClickOnceIntranetZone", "IntranetZoneManagedHosts", "EnableTerminateProtection",
-                "ClientSettingsProvider.ServiceUri", "ScreenIdsMigrated",
-                // Screen3/Screen4 are always saved now (BtnSave_Click no longer gates them on
-                // monitor detection), so their keys must always exist too, regardless of how
-                // many monitors happen to be connected at startup.
-                "Screen3", "Screen3AutoFit", "Screen3Borderless", "GridRows3", "GridCols3", "Screen3Slots", "Screen3SlotPins", "Screen3ReservedCells",
-                "Screen4", "Screen4AutoFit", "Screen4Borderless", "GridRows4", "GridCols4", "Screen4Slots", "Screen4SlotPins", "Screen4ReservedCells"
-            };
-
             Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
             bool changed = false;
 
-            foreach (string key in requiredKeys)
+            foreach (var pair in ConfigDefaults.All)
             {
-                if (config.AppSettings.Settings[key] == null)
+                if (config.AppSettings.Settings[pair.Key] == null)
                 {
-                    config.AppSettings.Settings.Add(key, "");
+                    config.AppSettings.Settings.Add(pair.Key, pair.Value);
                     changed = true;
                 }
             }
@@ -3722,6 +3799,27 @@ namespace TileKeeper
             if (!ValidateGrid("Screen 4", rows4, cols4, screen4.Count))
                 return false;
 
+            // Normalise the cycle fields before writing them. Save used to call int.Parse here,
+            // so a non-numeric value crashed the Save path; out-of-range values now clamp.
+            int cycleSeconds = ConfigSanitizer.NormalizeCycleSeconds(txtCycle.Text, 15, out bool cycleCorrected);
+            int keepScreenSeconds = ConfigSanitizer.NormalizeCycleSeconds(txtCycleScreen.Text, 30, out bool keepScreenCorrected);
+            int resolutionSeconds = ConfigSanitizer.NormalizeCycleSeconds(txtResCycle.Text, 10, out bool resolutionCorrected);
+            if (cycleCorrected)
+            {
+                txtCycle.Text = cycleSeconds.ToString();
+                Logger.Log($"CycleSeconds was not a valid 1..3600 value; using {cycleSeconds}.");
+            }
+            if (keepScreenCorrected)
+            {
+                txtCycleScreen.Text = keepScreenSeconds.ToString();
+                Logger.Log($"CycleKeepScreen was not a valid 1..3600 value; using {keepScreenSeconds}.");
+            }
+            if (resolutionCorrected)
+            {
+                txtResCycle.Text = resolutionSeconds.ToString();
+                Logger.Log($"ResolutionCheckSeconds was not a valid 1..3600 value; using {resolutionSeconds}.");
+            }
+
             // One config open/save/refreshed section for the whole form. The old code called
             // SaveSettings per key (~40 times), reloading appSettings each time; that was the
             // main source of the long save/show cycle and visible repaint.
@@ -3746,7 +3844,7 @@ namespace TileKeeper
             Queue("PositionMirrorSeeded", bool.TrueString);
 
             // Process-persistence settings
-            Queue("CycleSeconds", txtCycle.Text);
+            Queue("CycleSeconds", cycleSeconds.ToString());
             Queue("EnablePersistRun", chkEnablePersist.Checked.ToString());
 
             // Screen assignments + grid + slots (screen lists hold persistent row ids)
@@ -3768,7 +3866,7 @@ namespace TileKeeper
             Queue("GridCols1", cols1.ToString());
             Queue("GridRows2", rows2.ToString());
             Queue("GridCols2", cols2.ToString());
-            Queue("CycleKeepScreen",      txtCycleScreen.Text);
+            Queue("CycleKeepScreen",      keepScreenSeconds.ToString());
             Queue("EnableCustomPosition", chkEnableCustPos.Checked.ToString());
 
             Queue("Screen3", string.Join(",", screen3));
@@ -3793,17 +3891,32 @@ namespace TileKeeper
             Queue("EnableResolutionHold", chkEnableRes.Checked.ToString());
             Queue("ResolutionWidth",      txtResWidth.Text);
             Queue("ResolutionHeight",     txtResHeight.Text);
-            Queue("ResolutionCheckSeconds", txtResCycle.Text);
+            Queue("ResolutionCheckSeconds", resolutionSeconds.ToString());
 
             // Apply updated intervals to the running background threads immediately
-            monitorTimer       = int.Parse(txtCycle.Text)       * 1000;
-            keepScreenPosTimer = int.Parse(txtCycleScreen.Text) * 1000;
+            monitorTimer       = cycleSeconds       * 1000;
+            keepScreenPosTimer = keepScreenSeconds  * 1000;
 
             // Registry / Intranet Zone (opt-in). Disabling removes only the entries
             // TileKeeper added, so the checkbox is a real on/off switch.
             Queue(RemoteDesktopManager.EnableSettingKey, chkEnableClickOnceZone.Checked.ToString());
             Queue("EnableTerminateProtection", chkEnableTerminateProtection.Checked.ToString());
-            SaveSettingsBatch(pending);
+
+            try
+            {
+                SaveSettingsBatch(pending);
+            }
+            catch (Exception ex)
+            {
+                // Keep the form open and the previous config intact. Showing "saved" and
+                // closing here would make the user think the write succeeded.
+                Logger.Log($"Save failed: {ex}");
+                MessageBox.Show(
+                    "Could not save settings: " + ex.Message,
+                    "Save failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+
             BackupConfig();
             if (chkEnableClickOnceZone.Checked)
             {
@@ -4725,53 +4838,12 @@ namespace TileKeeper
             Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
             foreach (string key in config.AppSettings.Settings.AllKeys.ToArray())
                 config.AppSettings.Settings.Remove(key);
-            config.Save(ConfigurationSaveMode.Full);
-            ConfigurationManager.RefreshSection("appSettings");
 
-            // EnsureConfigKeys recreates every key; write safe non-empty values for the numeric
-            // and boolean fields so the form can reload without a parse exception.
-            var defaults = new[]
-            {
-                new KeyValuePair<string, string>("ProgramName", ""),
-                new KeyValuePair<string, string>("ProgramPath", ""),
-                new KeyValuePair<string, string>("ProgramEnabled", ""),
-                new KeyValuePair<string, string>("ProgramId", ""),
-                new KeyValuePair<string, string>("CycleSeconds", "15"),
-                new KeyValuePair<string, string>("EnablePersistRun", "False"),
-                new KeyValuePair<string, string>("PositionProgramName", ""),
-                new KeyValuePair<string, string>("PositionProgramMatchLargest", ""),
-                new KeyValuePair<string, string>("PositionProgramEnabled", ""),
-                new KeyValuePair<string, string>("PositionProgramId", ""),
-                new KeyValuePair<string, string>("PositionMirrorSeeded", "False"),
-                new KeyValuePair<string, string>("ScreenIdsMigrated", "True"),
-                new KeyValuePair<string, string>("CycleKeepScreen", "30"),
-                new KeyValuePair<string, string>("EnableCustomPosition", "False"),
-                new KeyValuePair<string, string>("EnableResolutionHold", "False"),
-                new KeyValuePair<string, string>("ResolutionWidth", "1920"),
-                new KeyValuePair<string, string>("ResolutionHeight", "1080"),
-                new KeyValuePair<string, string>("ResolutionCheckSeconds", "10"),
-                new KeyValuePair<string, string>("EnableClickOnceIntranetZone", "False"),
-                new KeyValuePair<string, string>("IntranetZoneManagedHosts", ""),
-                new KeyValuePair<string, string>("EnableTerminateProtection", "True"),
-                new KeyValuePair<string, string>("ClientSettingsProvider.ServiceUri", "")
-            };
-            for (int s = 1; s <= 4; s++)
-            {
-                string n = s.ToString();
-                defaults = defaults.Concat(new[]
-                {
-                    new KeyValuePair<string, string>("Screen" + n, ""),
-                    new KeyValuePair<string, string>("Screen" + n + "Slots", ""),
-                    new KeyValuePair<string, string>("Screen" + n + "SlotPins", ""),
-                    new KeyValuePair<string, string>("Screen" + n + "ReservedCells", ""),
-                    new KeyValuePair<string, string>("Screen" + n + "AutoFit", "False"),
-                    new KeyValuePair<string, string>("Screen" + n + "Borderless", "True"),
-                    new KeyValuePair<string, string>("GridRows" + n, "1"),
-                    new KeyValuePair<string, string>("GridCols" + n, "1")
-                }).ToArray();
-            }
-            foreach (var pair in defaults)
+            // One shared list means Reset can never leave out a key that EnsureConfigKeys
+            // would otherwise add later with an empty value.
+            foreach (var pair in ConfigDefaults.All)
                 config.AppSettings.Settings.Add(pair.Key, pair.Value);
+
             config.Save(ConfigurationSaveMode.Full);
             ConfigurationManager.RefreshSection("appSettings");
             RememberConfigStamp();
@@ -4794,14 +4866,24 @@ namespace TileKeeper
             if (confirm != DialogResult.Yes)
                 return;
 
-            ResetConfigToDefaults();
+            try
+            {
+                ResetConfigToDefaults();
 
-            // The AppData copy is restored on version changes, so it must be overwritten too.
-            BackupConfig();
+                // The AppData copy is restored on version changes, so it must be overwritten too.
+                BackupConfig();
 
-            // Reload everything from the clean config: lists, screen assignments, grid shape,
-            // intervals and toggles. RefreshAllGrids at the end republishes the live plan.
-            InitializeOrReload();
+                // Reload everything from the clean config: lists, screen assignments, grid shape,
+                // intervals and toggles. RefreshAllGrids at the end republishes the live plan.
+                InitializeOrReload();
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"Reset to defaults failed: {ex}");
+                MessageBox.Show(
+                    "Could not reset settings: " + ex.Message,
+                    "Reset failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         /// <summary>Prevents non-digit characters from being typed into numeric input fields.</summary>

@@ -1,5 +1,15 @@
 # Riwayat perubahan
 
+## v1.2.3
+- Checklist Screen 1–4 dibangun ulang dari centang yang terlihat di UI, bukan dari assignment tersimpan. Uncheck yang belum disimpan tidak lagi muncul kembali saat aplikasi ditambah, dan aplikasi yang sama tidak bisa tampil tercentang di dua layar.
+- Baris screen yang grayed karena sudah dipakai layar lain tetap bisa di-uncheck, sehingga assignment lama yang duplikat bisa dibersihkan.
+- `CycleSeconds`, `CycleKeepScreen`, dan `ResolutionCheckSeconds` divalidasi 1–3600 detik. Nilai kosong atau non-angka memakai default; nilai terlalu besar atau kecil di-clamp. Tidak ada lagi crash `FormatException` atau timer negatif/nol.
+- `app.config` yang rusak (XML tidak valid, file kosong, key ganda) dipulihkan otomatis saat start: backup sehat dipakai lebih dulu, kalau tidak ada, file default dibuat. File rusak diarsipkan di `%AppData%\TileKeeper\broken\`.
+- Backup `%AppData%\TileKeeper\TileKeeper.exe.config` tidak lagi ditimpa kalau config yang sedang aktif tidak bisa dibaca. Restore juga hanya memakai backup yang valid.
+- Daftar CSV program dan screen lebih tahan config yang tidak sejajar: nama menjadi acuan, path/flag/ID yang hilang memakai default, kelebihan diabaikan, dan ID kosong di tengah tidak menggeser ID baris berikutnya.
+- Slot, pin sel, dan reserved cell dibatasi 0–8; nilai di luar grid 3×3 diabaikan sehingga layout tidak membesar aneh.
+- Gagal menyimpan config sekarang menampilkan pesan error dan membiarkan jendela tetap terbuka; tidak ada lagi pesan "Settings saved successfully" palsu.
+
 ## v1.2.2
 - Tombol X kembali menyembunyikan jendela ke tray. Jendela juga tidak bisa di-resize atau dimaksimalkan lagi.
 - Checkbox Enable dan Screen 1–4 langsung dipakai pada siklus berikutnya, tanpa perlu Save & Close.
