@@ -108,6 +108,9 @@
     <Compile Include="Class\DisplayResolutionManager.cs" />
     <Compile Include="Class\WindowMonitor.cs" />
     <Compile Include="Class\ProgramEnableFlags.cs" />
+    <Compile Include="Class\ConfigSanitizer.cs" />
+    <Compile Include="Class\ConfigDefaults.cs" />
+    <Compile Include="Class\ConfigRepair.cs" />
     <Compile Include="Class\LaunchTargets.cs" />
     <Compile Include="Class\PositionTargets.cs" />
     <Compile Include="Class\ProgramCatalog.cs" />

@@ -11,8 +11,16 @@ namespace TileKeeper.Class
     internal static class ProgramEnableFlags
     {
         /// <summary>Returns one flag per row; missing entries and non-zero values are enabled.</summary>
-        public static bool[] Parse(string csv, int count)
+        public static bool[] Parse(string csv, int count) => Parse(csv, count, out _);
+
+        /// <summary>
+        /// Returns one flag per row and reports rows whose value is not a recognised on/off
+        /// token. Unknown values stay enabled (a typo must not silently disable a watchdog row)
+        /// and are listed by zero-based row index so the caller can log them.
+        /// </summary>
+        public static bool[] Parse(string csv, int count, out List<int> unknownRows)
         {
+            unknownRows = new List<int>();
             var result = new bool[Math.Max(0, count)];
             if (string.IsNullOrWhiteSpace(csv))
             {
@@ -31,11 +39,27 @@ namespace TileKeeper.Class
                 }
 
                 string value = (parts[i] ?? "").Trim();
-                result[i] = value.Length == 0
+                if (value.Length == 0
                     || value == "1"
                     || value.Equals("true", StringComparison.OrdinalIgnoreCase)
                     || value.Equals("yes", StringComparison.OrdinalIgnoreCase)
-                    || value.Equals("on", StringComparison.OrdinalIgnoreCase);
+                    || value.Equals("on", StringComparison.OrdinalIgnoreCase))
+                {
+                    result[i] = true;
+                }
+                else if (value == "0"
+                         || value.Equals("false", StringComparison.OrdinalIgnoreCase)
+                         || value.Equals("no", StringComparison.OrdinalIgnoreCase)
+                         || value.Equals("off", StringComparison.OrdinalIgnoreCase))
+                {
+                    result[i] = false;
+                }
+                else
+                {
+                    // Unknown token: keep the row enabled and let the caller report it.
+                    result[i] = true;
+                    unknownRows.Add(i);
+                }
             }
 
             return result;
