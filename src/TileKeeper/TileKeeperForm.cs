@@ -323,10 +323,9 @@ namespace TileKeeper
 
             try
             {
-                // A missing exe.config is handled earlier, in Program.Main, by recreating the
-                // file and relaunching as a fresh process — the .NET configuration system can't
-                // recover mid-process once something has touched a missing config file, so by
-                // the time this constructor runs the file is guaranteed to already exist.
+                // A missing exe.config is handled earlier, in Program.Main, by creating the
+                // file and refreshing appSettings before the first read. This call restores
+                // the AppData backup on a version change and fills in any newly added keys.
                 MigrateConfigIfNeeded();
             }
             catch (Exception ex)
@@ -672,13 +671,13 @@ namespace TileKeeper
         }
 
         /// <summary>
-        /// Disables every interactive control of a screen whose monitor is not currently
-        /// detected (reads the cached monitor list): checklist, AutoFit/Borderless, Rows/Cols
-        /// fields and their +/- steppers, and the cell map. A disconnected screen must not be
-        /// checkable, editable, or assignable — the rows and their pins are kept intact so
-        /// re-plugging the monitor restores the exact same layout. The GroupBox is never
-        /// disabled: WinForms disables all of a container's children when the container itself
-        /// is disabled, which would also gray the group caption.
+        /// Disables the layout controls of a screen whose monitor is not currently detected
+        /// (AutoFit/Borderless, Rows/Cols and their +/- steppers). The checklist and cell map
+        /// stay enabled so a legacy assignment can be unchecked or cleared; new checks and new
+        /// program-to-cell assignments are refused by <see cref="ScreenItemCheck"/> and
+        /// <see cref="ShowCellPickerFor"/>. The GroupBox itself is never disabled: WinForms
+        /// disables all of a container's children when the container is disabled, which would
+        /// also gray the group caption.
         /// </summary>
         private void ApplyScreenSectionEnableGate()
         {
@@ -688,7 +687,10 @@ namespace TileKeeper
             for (int s = 0; s < _screenChecklists.Length; s++)
             {
                 bool on = s < _screens.Length;
-                _screenChecklists[s].Enabled = on;
+
+                // Always allow unchecking/clearing. A program saved on a monitor that is not
+                // plugged in would otherwise be impossible to move to a connected screen.
+                _screenChecklists[s].Enabled = true;
                 _autoFitChecks[s].Enabled = on;
                 _borderlessChecks[s].Enabled = on;
                 _gridRowsFields[s].Enabled = on;
@@ -699,13 +701,28 @@ namespace TileKeeper
 
                 switch (s)
                 {
-                    case 0: gridMap1.Enabled = on; break;
-                    case 1: gridMap2.Enabled = on; break;
-                    case 2: gridMap3.Enabled = on; break;
-                    default: gridMap4.Enabled = on; break;
+                    case 0:
+                        gridMap1.Enabled = true;
+                        grpScreen1.Text = ScreenGroupLabel(s, on);
+                        break;
+                    case 1:
+                        gridMap2.Enabled = true;
+                        grpScreen2.Text = ScreenGroupLabel(s, on);
+                        break;
+                    case 2:
+                        gridMap3.Enabled = true;
+                        grpScreen3.Text = ScreenGroupLabel(s, on);
+                        break;
+                    default:
+                        gridMap4.Enabled = true;
+                        grpScreen4.Text = ScreenGroupLabel(s, on);
+                        break;
                 }
             }
         }
+
+        private static string ScreenGroupLabel(int screenIndex, bool connected) =>
+            "Screen " + (screenIndex + 1) + (connected ? "" : " (not connected)");
 
         // ─────────────────────────────────────────────────────────────────────
         // Form loading
@@ -764,7 +781,7 @@ namespace TileKeeper
         {
             try
             {
-                string configPath = Application.ExecutablePath + ".config";
+                string configPath = ConfigFilePath();
                 ConfigRepairOutcome outcome = ConfigRepair.RepairStartup(
                     configPath,
                     ConfigRepair.BackupPathFor(configPath),
@@ -810,7 +827,10 @@ namespace TileKeeper
                 15, out bool cycleCorrected);
             txtCycle.Text = cycleSeconds.ToString();
             if (cycleCorrected)
+            {
                 Logger.Log($"CycleSeconds was not a valid 1..3600 value; using {cycleSeconds}.");
+                PersistNormalizedTimer("CycleSeconds", cycleSeconds);
+            }
             bool.TryParse(ConfigurationManager.AppSettings["EnablePersistRun"], out bool enablePersistRun);
             chkEnablePersist.Checked = enablePersistRun;            
 
@@ -820,7 +840,10 @@ namespace TileKeeper
                 30, out bool keepScreenCorrected);
             txtCycleScreen.Text = keepScreenSeconds.ToString();
             if (keepScreenCorrected)
+            {
                 Logger.Log($"CycleKeepScreen was not a valid 1..3600 value; using {keepScreenSeconds}.");
+                PersistNormalizedTimer("CycleKeepScreen", keepScreenSeconds);
+            }
             bool.TryParse(ConfigurationManager.AppSettings["EnableCustomPosition"], out bool enableCustomPos);
             chkEnableCustPos.Checked = enableCustomPos;
             bool.TryParse(ConfigurationManager.AppSettings["Screen1AutoFit"], out bool autoFit1);
@@ -894,7 +917,10 @@ namespace TileKeeper
                 10, out bool resolutionCorrected);
             txtResCycle.Text = resolutionSeconds.ToString();
             if (resolutionCorrected)
+            {
                 Logger.Log($"ResolutionCheckSeconds was not a valid 1..3600 value; using {resolutionSeconds}.");
+                PersistNormalizedTimer("ResolutionCheckSeconds", resolutionSeconds);
+            }
 
             // Registry / Intranet Zone opt-in (default off). Nothing is written unless
             // the user explicitly enables this in the System tab.
@@ -2070,26 +2096,32 @@ namespace TileKeeper
         private void ShowCellPickerFor(int screen, CheckedListBox chk, GridMapPanel map,
                                        Dictionary<string, int> slots, int rows, int cols, int cell)
         {
-            // A disabled control normally receives no mouse input, but the map's CellClicked
-            // can also be raised by code (and a stale context menu may still be open). Never
-            // let a disconnected screen be assigned from the grid.
-            if (chk == null || map == null || !chk.Enabled || !map.Enabled)
+            // The map stays enabled on a disconnected screen so the user can clear a stale
+            // cell. New assignments are listed only for a connected screen; the guard in
+            // AssignProgramToCell repeats the check for code/stale-menu paths.
+            if (chk == null || map == null)
                 return;
 
+            bool connected = screen >= 0 && screen < _screens.Length;
             var names = GetCheckedNamesInClickOrder(chk);
-            var menuNames = new List<string>(names);
+            var menuNames = new List<string>();
 
-            // An explicit grid can be laid out before any application is mapped. In that case
-            // every gray cell is still clickable, so offer all rows of this screen's list — not
-            // just the checked ones — and let choosing one check it and pin it in one step.
-            for (int i = 0; i < chk.Items.Count; i++)
+            if (connected)
             {
-                string id = chk.Items[i].ToString();
-                if (!string.IsNullOrWhiteSpace(id) && !menuNames.Contains(id, StringComparer.OrdinalIgnoreCase))
-                    menuNames.Add(id);
+                menuNames.AddRange(names);
+
+                // An explicit grid can be laid out before any application is mapped. In that
+                // case every gray cell is still clickable, so offer all rows of this screen's
+                // list — not just the checked ones — and let choosing one check it and pin it
+                // in one step.
+                for (int i = 0; i < chk.Items.Count; i++)
+                {
+                    string id = chk.Items[i].ToString();
+                    if (!string.IsNullOrWhiteSpace(id)
+                        && !menuNames.Contains(id, StringComparer.OrdinalIgnoreCase))
+                        menuNames.Add(id);
+                }
             }
-            if (menuNames.Count == 0)
-                return;
 
             WindowMonitor.ResolveLayout(names, rows, cols, SlotsArray(names, slots), out _, out int[] cells,
                                         ReservedCount(ScreenReservedFor(screen), slots),
@@ -2097,6 +2129,7 @@ namespace TileKeeper
 
             var menu = new ContextMenuStrip();
             menu.MaximumSize = new Size(480, Math.Max(200, Screen.FromPoint(Cursor.Position).WorkingArea.Height - 20));
+
             if (names.Count > 0)
             {
                 menu.Items.Add("Auto-fill (clear pin)").Click += (s, e) =>
@@ -2107,25 +2140,37 @@ namespace TileKeeper
                     ApplyGridPinChange(screen, chk, map, slots, rows, cols, cell);
                 };
             }
+
             menu.Items.Add("Clear this cell (leave empty)").Click += (s, e) =>
                 ClearGridCell(screen, chk, map, slots, rows, cols, cell);
-            if (names.Count > 0)
-                menu.Items.Add(new ToolStripSeparator());
 
-            foreach (var name in menuNames)
+            if (connected)
             {
-                bool occupies = false;
-                for (int i = 0; i < names.Count && i < cells.Length; i++)
-                {
-                    if (cells[i] == cell && string.Equals(names[i], name, StringComparison.OrdinalIgnoreCase))
-                    {
-                        occupies = true;
-                        break;
-                    }
-                }
+                if (names.Count > 0)
+                    menu.Items.Add(new ToolStripSeparator());
 
-                var item = menu.Items.Add((occupies ? "• " : "") + DisplayNameOnlyForId(name));
-                item.Click += (s, e) => AssignProgramToCell(screen, chk, map, slots, rows, cols, cell, name);
+                foreach (var name in menuNames)
+                {
+                    bool occupies = false;
+                    for (int i = 0; i < names.Count && i < cells.Length; i++)
+                    {
+                        if (cells[i] == cell
+                            && string.Equals(names[i], name, StringComparison.OrdinalIgnoreCase))
+                        {
+                            occupies = true;
+                            break;
+                        }
+                    }
+
+                    var item = menu.Items.Add((occupies ? "• " : "") + DisplayNameOnlyForId(name));
+                    item.Click += (s, e) => AssignProgramToCell(screen, chk, map, slots, rows, cols, cell, name);
+                }
+            }
+            else
+            {
+                menu.Items.Add(new ToolStripSeparator());
+                var note = menu.Items.Add("Screen not connected - connect it to assign a program");
+                note.Enabled = false;
             }
 
             menu.Show(Cursor.Position);
@@ -2185,6 +2230,10 @@ namespace TileKeeper
                                          Dictionary<string, int> slots, int rows, int cols,
                                          int cell, string id)
         {
+            // A disconnected screen may be cleared but never given a new assignment.
+            if (screen < 0 || screen >= _screens.Length)
+                return;
+
             int index = chk.Items.IndexOf(id);
             if (index >= 0 && !chk.GetItemChecked(index))
                 chk.SetItemChecked(index, true);
@@ -2469,13 +2518,24 @@ namespace TileKeeper
             var source = (CheckedListBox)sender;
             string id = source.Items[e.Index].ToString();
             int sourceIndex = ScreenIndexOf(source);
+            if (sourceIndex < 0)
+                return;
             var affected = new HashSet<int> { sourceIndex };
 
-            // A row grayed because the same process is checked on another screen cannot be
-            // checked here. Unchecking an already-checked row must still be allowed: an older
-            // config can leave the same identity checked on two screens, and blocking uncheck
-            // would lock both rows permanently instead of letting the user clean it up.
-            if (IsGrayedOnScreen(sourceIndex, id) && e.NewValue == CheckState.Checked)
+            // A disconnected screen can only lose assignments. New checks are refused so a
+            // program cannot be parked on a monitor the user cannot see; unchecking and cell
+            // clearing stay enabled so a stale assignment can be moved to a connected screen.
+            if (e.NewValue == CheckState.Checked && sourceIndex >= _screens.Length)
+            {
+                e.NewValue = e.CurrentValue;
+                return;
+            }
+
+            // A row grayed because the same process is checked on another *connected* screen
+            // cannot be checked here. If the conflicting assignment lives on a disconnected
+            // screen, allow the check and let the dedup pass below uncheck that stale row.
+            if (IsGrayedOnScreen(sourceIndex, id) && e.NewValue == CheckState.Checked
+                && IsProcessCheckedOnConnectedScreen(id, sourceIndex))
             {
                 e.NewValue = e.CurrentValue;
                 return;
@@ -2509,8 +2569,6 @@ namespace TileKeeper
                             for (int i = 0; i < chk.Items.Count; i++)
                             {
                                 string otherId = chk.Items[i].ToString();
-                                if (string.Equals(otherId, id, StringComparison.OrdinalIgnoreCase))
-                                    continue;
                                 if (!string.Equals(ProcessIdentityForId(otherId), identity, StringComparison.OrdinalIgnoreCase))
                                     continue;
 
@@ -2573,6 +2631,35 @@ namespace TileKeeper
                 Logger.Log("Arrange check changed: screen " + (sourceIndex + 1)
                            + " checked=" + GetCheckedNamesInClickOrder(source).Count);
             }));
+        }
+
+        /// <summary>
+        /// True when the same process identity (exe + args) is checked on a connected screen
+        /// other than <paramref name="exceptScreen"/>. A check on a disconnected screen must
+        /// not block moving the program to a screen the user can actually see.
+        /// </summary>
+        private bool IsProcessCheckedOnConnectedScreen(string id, int exceptScreen)
+        {
+            string identity = ProcessIdentityForId(id);
+            if (string.IsNullOrEmpty(identity))
+                return false;
+
+            for (int s = 0; s < _screenChecklists.Length; s++)
+            {
+                if (s == exceptScreen || s >= _screens.Length)
+                    continue;
+
+                var chk = _screenChecklists[s];
+                for (int i = 0; i < chk.Items.Count; i++)
+                {
+                    if (!chk.GetItemChecked(i))
+                        continue;
+                    if (string.Equals(ProcessIdentityForId(chk.Items[i].ToString()),
+                                      identity, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>
@@ -3492,6 +3579,24 @@ namespace TileKeeper
         }
 
         /// <summary>
+        /// Writes a load-time normalized timer back to app.config immediately, so a hand-edited
+        /// "abc"/0/-5 does not stay in the file after the UI has shown a usable value. A
+        /// read-only file is logged only; Save still reports the write error to the user.
+        /// </summary>
+        private void PersistNormalizedTimer(string key, int seconds)
+        {
+            try
+            {
+                SaveSettings(key, seconds.ToString());
+                Logger.Log($"Persisted normalized {key}={seconds} to app.config.");
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"Could not persist normalized {key}: {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// Writes many keys in one config open/save/refreshed section. Save used to call SaveSettings
         /// for every field, which reopened and refreshed appSettings each time and made the
         /// UI stall; batching keeps the same on-disk format and refresh semantics.
@@ -3529,22 +3634,22 @@ namespace TileKeeper
 
             try
             {
-                string configPath = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath;
-                if (!System.IO.File.Exists(configPath))
+                string configPath = ConfigFilePath();
+                if (string.IsNullOrWhiteSpace(configPath) || !System.IO.File.Exists(configPath))
                 {
                     Logger.Log($"BackupConfig skipped — no config file exists yet at {configPath}");
                     return;
                 }
 
-                if (!ConfigRepair.IsReadable(configPath))
+                if (!ConfigRepair.IsHealthy(configPath))
                 {
-                    Logger.Log($"BackupConfig skipped — config at {configPath} is not readable.");
+                    Logger.Log($"BackupConfig skipped — config at {configPath} is incomplete or unreadable.");
                     return;
                 }
 
                 string backupPath = ConfigRepair.BackupPathFor(configPath);
                 Directory.CreateDirectory(Path.GetDirectoryName(backupPath));
-                System.IO.File.Copy(configPath, backupPath, overwrite: true);
+                ConfigRepair.CopyFileAtomic(configPath, backupPath);
             }
             catch (Exception ex)
             {
@@ -3561,19 +3666,19 @@ namespace TileKeeper
         {
             try
             {
-                string configPath = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath;
+                string configPath = ConfigFilePath();
                 string backupPath = ConfigRepair.BackupPathFor(configPath);
 
                 if (!System.IO.File.Exists(backupPath))
                     return;
 
-                if (!ConfigRepair.IsReadable(backupPath))
+                if (!ConfigRepair.IsRestorable(backupPath))
                 {
-                    Logger.Log($"RestoreConfig skipped — backup at {backupPath} is not readable.");
+                    Logger.Log($"RestoreConfig skipped — backup at {backupPath} is incomplete or unreadable.");
                     return;
                 }
 
-                System.IO.File.Copy(backupPath, configPath, overwrite: true);
+                ConfigRepair.CopyFileAtomic(backupPath, configPath);
                 ConfigurationManager.RefreshSection("appSettings");
             }
             catch (Exception ex)
@@ -3585,6 +3690,11 @@ namespace TileKeeper
         /// <summary>
         /// Restores the backed-up config when the version changes (ClickOnce update),
         /// then adds any keys new in this version so the app never sees a null key.
+        ///
+        /// LastVersion lives in app.config rather than Properties.Settings/user.config. The
+        /// generated user.config is outside the install folder, was not repaired with the rest
+        /// of the config, and its "Unrecognized configuration section userSettings" failure
+        /// used to reappear on every launch after the exe.config had been repaired.
         /// </summary>
         private void MigrateConfigIfNeeded()
         {
@@ -3592,22 +3702,50 @@ namespace TileKeeper
                 ? Application.ProductVersion
                 : ApplicationDeployment.CurrentDeployment.CurrentVersion.ToString();
 
-            string previousVersion = Properties.Settings.Default.LastVersion;
+            string previousVersion = GetConfigValue("LastVersion", "");
 
-            if (currentVersion != previousVersion)
+            if (!string.Equals(currentVersion, previousVersion, StringComparison.OrdinalIgnoreCase))
             {
                 RestoreConfig();
-                Properties.Settings.Default.LastVersion = currentVersion;
-                Properties.Settings.Default.Save();
+
+                // RestoreConfig may have brought back an older backup, so add the current
+                // version's keys before stamping the new version.
+                EnsureConfigKeysBestEffort();
+                try
+                {
+                    SaveSettings("LastVersion", currentVersion);
+                }
+                catch (Exception ex)
+                {
+                    // A read-only install folder must not turn a version bump into a startup
+                    // dialog loop; the migration is retried on the next launch.
+                    Logger.Log($"Could not persist LastVersion {currentVersion}: {ex.Message}");
+                }
+            }
+            else
+            {
+                EnsureConfigKeysBestEffort();
             }
 
-            // Always ensure required keys exist — not just on a version change — so a config
-            // file that's missing or was deleted by hand self-heals on the very next launch
-            // instead of only after a version bump. EnsureConfigKeys() is a cheap no-op once
-            // all keys are already present.
-            EnsureConfigKeys();
-
             this.Text = $"TileKeeper - Version {currentVersion}";
+        }
+
+        /// <summary>
+        /// Adds missing keys when possible. A read-only (or otherwise unwritable) config is
+        /// left as-is: every reader uses GetConfigValue/defaults, and Save remains the place
+        /// that reports the write failure. This must never turn a missing optional key into a
+        /// startup dialog loop.
+        /// </summary>
+        private void EnsureConfigKeysBestEffort()
+        {
+            try
+            {
+                EnsureConfigKeys();
+            }
+            catch (Exception ex)
+            {
+                Logger.Log($"Could not add missing config keys: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -3765,6 +3903,15 @@ namespace TileKeeper
             this.Close(); // OnFormClosing sees a clean snapshot and only hides to the tray
         }
 
+        /// <summary>True when the config write failed because the file/folder is read-only.</summary>
+        private static bool IsReadOnlyConfigFailure(Exception ex)
+        {
+            for (Exception current = ex; current != null; current = current.InnerException)
+                if (current is UnauthorizedAccessException)
+                    return true;
+            return false;
+        }
+
         /// <summary>
         /// Validates and writes every form value to app.config, refreshes the live snapshots
         /// and records the saved-state snapshot. Returns false without touching config when a
@@ -3911,8 +4058,13 @@ namespace TileKeeper
                 // Keep the form open and the previous config intact. Showing "saved" and
                 // closing here would make the user think the write succeeded.
                 Logger.Log($"Save failed: {ex}");
+                string message = IsReadOnlyConfigFailure(ex)
+                    ? "Settings were not saved because the configuration file is read-only.\r\n\r\n" +
+                      "Remove the read-only attribute from:\r\n" + ConfigFilePath() +
+                      "\r\n\r\nand try again."
+                    : "Could not save settings: " + ex.Message;
                 MessageBox.Show(
-                    "Could not save settings: " + ex.Message,
+                    message,
                     "Save failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -4567,7 +4719,7 @@ namespace TileKeeper
         /// <summary>Path of the exe.config this process loaded.</summary>
         private static string ConfigFilePath()
         {
-            try { return AppDomain.CurrentDomain.SetupInformation.ConfigurationFile; }
+            try { return ConfigRepair.ExeConfigPath(); }
             catch { return null; }
         }
 

@@ -93,10 +93,12 @@ four screen lists below.
 ### Assigning screens
 
 Four boxes, **Screen 1**–**Screen 4**, one per physical monitor. When a screen's monitor isn't
-currently connected, only its **Rows**/**Cols**/**AutoFit**/grid preview gray out live (those are
-meaningless without an active monitor, and re-enable the instant it's plugged back in — no
-close/reopen needed). The program checklist itself always stays clickable, even for a
-disconnected screen, so you can check, uncheck, or move a program off it at any time.
+currently connected, its caption changes to **(not connected)** and its **Rows**/**Cols**/
+**AutoFit**/**Borderless** controls and +/- steppers gray out live (those are meaningless without
+an active monitor). The program checklist and grid preview stay usable so you can **uncheck** a
+program or **clear** a cell that was saved for that monitor; new checks and new program-to-cell
+assignments are refused until the monitor is connected again. Checking that program on a
+connected screen automatically unchecks the stale copy on the disconnected screen.
 
 - Check a program to assign it to that screen. A program can only be checked on one screen at a
   time.
@@ -196,7 +198,7 @@ into their half of Screen 2 if dragged out of place.
 | Program never launches | Keep Running is enabled; its row's path still points to an existing file. |
 | Closing one of two similar entries relaunches the wrong one | Confirm the two shortcuts' arguments actually differ — identical arguments are treated as the same entry. |
 | Window won't move to its assigned screen | Enable Custom Position is checked and you clicked Save; try Match Largest Window if a small companion window is being moved instead. |
-| Screen 3/4's Rows/Cols/grid look grayed out | That monitor isn't detected — connect it and those controls re-enable live. The program checklist itself stays usable either way; you can still check/uncheck/reassign programs on a disconnected screen and Save persists it normally. |
+| Screen 3/4's Rows/Cols/grid look grayed out | That monitor isn't detected — connect it and those controls re-enable live. The checklist and grid stay usable for unchecking/clearing a stale assignment; new assignments need the monitor connected. |
 | Save rejected with a grid-size error | More programs checked than the screen's grid has cells — increase Rows/Cols or uncheck one. |
 | Bottom strip of a window's content is cut off in border mode | That app draws at a fixed canvas size and doesn't stretch into the smaller client a title bar leaves behind. Check **Borderless** for that screen, or make the app scale its canvas to the client size. |
 | Task Manager shows Access Denied when ending TileKeeper | Process protection is on (default). Use the tray **Exit** menu, or turn off **Block Task Manager End Task for standard users** on the Display & Settings tab and restart. |

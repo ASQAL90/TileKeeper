@@ -19,8 +19,9 @@ namespace TileKeeper.Class
         public static IReadOnlyList<KeyValuePair<string, string>> All => Entries;
 
         /// <summary>
-        /// Minimal, valid exe.config. It declares the userSettings section so the generated
-        /// Properties.Settings class (LastVersion) keeps working after a repair.
+        /// Minimal, valid exe.config. It declares the userSettings section so older builds
+        /// (which still keep LastVersion in %LocalAppData%) can read the repaired file too.
+        /// The current build stores LastVersion in appSettings and never touches user.config.
         /// </summary>
         public static string CreateConfigSkeleton() =>
 @"<?xml version=""1.0"" encoding=""utf-8""?>
@@ -50,6 +51,10 @@ namespace TileKeeper.Class
         {
             var defaults = new List<KeyValuePair<string, string>>
             {
+                // Kept in app.config instead of Properties.Settings/user.config. The generated
+                // user.config lives outside the install folder and was a recurring source of
+                // "Unrecognized configuration section userSettings" startup loops.
+                new KeyValuePair<string, string>("LastVersion", ""),
                 new KeyValuePair<string, string>("ProgramName", ""),
                 new KeyValuePair<string, string>("ProgramPath", ""),
                 new KeyValuePair<string, string>("ProgramEnabled", ""),

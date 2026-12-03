@@ -95,10 +95,11 @@ Semua gambar di bagian ini adalah **mock desain, bukan tangkapan layar asli dan 
 Perbaikan rilis ini:
 
 - **Checklist Screen 1–4** dibangun ulang dari centang yang terlihat di UI. Uncheck yang belum disimpan tidak lagi muncul kembali saat aplikasi ditambah, dan aplikasi yang sama tidak bisa tercentang di dua layar. Baris grayed tetap bisa di-uncheck.
-- **Config lebih tahan rusak**: XML tidak valid, file kosong, atau key ganda dipulihkan otomatis dari backup sehat atau file default. File rusak diarsipkan di `%AppData%\TileKeeper\broken\`.
-- **Timer divalidasi 1–3600 detik**. Nilai kosong/non-angka memakai default, nilai ekstrem di-clamp; tidak ada lagi crash atau timer negatif/nol.
+- **Layar diskonek tetap bisa dibersihkan**: checklist dan grid map-nya aktif untuk uncheck, Clear cell, dan Auto-fill, tetapi program baru tidak bisa di-assign ke layar itu. Memindahkan program ke layar yang terhubung otomatis melepas centang lama di layar diskonek.
+- **Config lebih tahan rusak**: XML tidak valid, file kosong, key ganda, config hilang, atau config yang kehilangan sebagian key dipulihkan otomatis dari backup sehat atau digabung dengan default. Hasil repair ditulis ke file config yang benar-benar dibaca aplikasi; file rusak diarsipkan di `%AppData%\TileKeeper\broken\`. `user.config` tidak lagi dipakai untuk menyimpan versi, jadi error section `userSettings` tidak berulang.
+- **Timer divalidasi 1–3600 detik dan langsung ditulis balik**. Nilai kosong/non-angka memakai default, nilai ekstrem di-clamp; tidak ada lagi crash atau timer negatif/nol.
 - **Daftar CSV, slot, pin, dan reserved cell** lebih aman terhadap config yang tidak sejajar atau berisi nilai di luar grid 3×3.
-- **Backup tidak tertimpa config rusak**, dan gagal Save menampilkan error tanpa menutup jendela.
+- **Backup tidak tertimpa config rusak**, dan gagal Save menampilkan error tanpa menutup jendela (termasuk pesan khusus untuk config read-only).
 
 Rilis `v1.2.2` tetap tersedia sebagai riwayat.
 
