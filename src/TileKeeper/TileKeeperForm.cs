@@ -1440,7 +1440,15 @@ namespace TileKeeper
             return candidates;
         }
 
-        /// <summary>Rebuilds all four checklist items, preserving current checks (called after program list edits).</summary>
+        /// <summary>
+        /// Rebuilds all four checklist items after a program-list edit (add/remove/reorder),
+        /// preserving only the checks currently visible in the UI — including edits that have
+        /// not been saved yet. Saved ScreenN values are deliberately not merged back in: doing
+        /// that resurrected assignments the user had just unchecked, so the same process ended
+        /// up checked on two screens and the dedup gray-out made both rows impossible to change.
+        /// Ids that only exist in saved config remain visible as unchecked candidates through
+        /// <see cref="BuildCandidates"/>.
+        /// </summary>
         private void RebuildScreenCandidates()
         {
             WithoutRedraw(tabPosition, () =>
@@ -1451,9 +1459,8 @@ namespace TileKeeper
                 {
                     for (int s = 0; s < _screenChecklists.Length; s++)
                     {
-                        var prev = new HashSet<string>(GetCheckedNames(_screenChecklists[s]), StringComparer.OrdinalIgnoreCase);
-                        foreach (var n in SplitConfigList(GetConfigValue("Screen" + (s + 1), "")))
-                            prev.Add(n);
+                        var prev = new HashSet<string>(
+                            GetCheckedNames(_screenChecklists[s]), StringComparer.OrdinalIgnoreCase);
                         PopulateScreen(_screenChecklists[s], candidates, prev);
                     }
                 }
@@ -2388,8 +2395,11 @@ namespace TileKeeper
             int sourceIndex = ScreenIndexOf(source);
             var affected = new HashSet<int> { sourceIndex };
 
-            // Grayed by another screen — not checkable
-            if (IsGrayedOnScreen(sourceIndex, id))
+            // A row grayed because the same process is checked on another screen cannot be
+            // checked here. Unchecking an already-checked row must still be allowed: an older
+            // config can leave the same identity checked on two screens, and blocking uncheck
+            // would lock both rows permanently instead of letting the user clean it up.
+            if (IsGrayedOnScreen(sourceIndex, id) && e.NewValue == CheckState.Checked)
             {
                 e.NewValue = e.CurrentValue;
                 return;
