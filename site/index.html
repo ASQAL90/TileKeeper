@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TileKeeper — keep programs running and tiled</title>
 <meta name="description" content="Windows tray utility that keeps selected programs running and restores their windows to configured monitors and grid cells.">
+<meta name="author" content="ASQAL90">
+<meta name="theme-color" content="#3b82f6">
+<link rel="canonical" href="https://asqal90.github.io/TileKeeper/">
+<meta property="og:title" content="TileKeeper — keep programs running and tiled">
+<meta property="og:description" content="A Windows tray utility that keeps selected programs running and restores their windows to the monitors and grid cells you chose.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://asqal90.github.io/TileKeeper/">
+<meta property="og:site_name" content="ASQAL90">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://asqal90.github.io/TileKeeper/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TileKeeper — Windows tray utility for keeping programs running and windows tiled">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TileKeeper — keep programs running and tiled">
+<meta name="twitter:description" content="Keep selected programs running and restore their windows to the monitors and grid cells you chose. Portable for Windows 10/11.">
+<meta name="twitter:image" content="https://asqal90.github.io/TileKeeper/og-image.jpg">
 <style>
   :root { color-scheme: light dark; --bg:#0f172a; --card:#111c33; --fg:#e8eefc; --muted:#9fb0cd; --accent:#3b82f6; --border:#1f2f4d; }
   @media (prefers-color-scheme: light) { :root { --bg:#f6f8fc; --card:#ffffff; --fg:#0f172a; --muted:#4b5b73; --border:#dbe3f0; } }
@@ -46,6 +63,41 @@
   footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: .9rem; }
   footer a { color: inherit; }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://asqal90.github.io/TileKeeper/#app",
+      "name": "TileKeeper",
+      "url": "https://asqal90.github.io/TileKeeper/",
+      "description": "A Windows tray utility that keeps selected programs running and restores their windows to the monitors and grid cells you chose.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Windows 10, Windows 11",
+      "softwareVersion": "1.2.3",
+      "inLanguage": "en",
+      "downloadUrl": "https://github.com/asqal90/TileKeeper/releases/latest",
+      "screenshot": "https://asqal90.github.io/TileKeeper/screenshot-tray.png",
+      "license": "https://github.com/asqal90/TileKeeper/blob/main/LICENSE",
+      "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" },
+      "author": {
+        "@type": "Person",
+        "name": "ASQAL90",
+        "url": "https://asqal90.github.io/",
+        "sameAs": ["https://github.com/asqal90", "https://linkedin.com/in/madinalani"]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "ASQAL90", "item": "https://asqal90.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "TileKeeper", "item": "https://asqal90.github.io/TileKeeper/" }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <main class="wrap">
@@ -70,15 +122,15 @@
     </ul>
   </section>
 
-  <img class="shot" src="screenshot-tray.png" alt="TileKeeper tray menu screenshot">
+  <img class="shot" src="screenshot-tray.png" width="1200" height="675" alt="TileKeeper tray menu screenshot" loading="lazy" decoding="async">
 
   <section>
     <h2>Screenshots</h2>
     <div class="shots">
-      <figure><img src="screenshot-programs.png" alt="Keep Apps Running tab"><figcaption>Keep Apps Running — the keep-alive list; per-app Enable, Add and Remove; 15s cycle.</figcaption></figure>
-      <figure><img src="screenshot-position.png" alt="Arrange Windows tab"><figcaption>Arrange Windows — assign programs to screens and 3&times;3 cells, per-app Enable, AutoFit, Borderless.</figcaption></figure>
-      <figure><img src="screenshot-system.png" alt="Display & Settings tab"><figcaption>Display &amp; Settings — display resolution hold, update check, and Process Protection.</figcaption></figure>
-      <figure><img src="screenshot-tray-menu.png" alt="Tray menu"><figcaption>Tray menu — Show, About, Exit.</figcaption></figure>
+      <figure><img src="screenshot-programs.png" width="497" height="683" alt="Keep Apps Running tab" loading="lazy" decoding="async"><figcaption>Keep Apps Running — the keep-alive list; per-app Enable, Add and Remove; 15s cycle.</figcaption></figure>
+      <figure><img src="screenshot-position.png" width="497" height="683" alt="Arrange Windows tab" loading="lazy" decoding="async"><figcaption>Arrange Windows — assign programs to screens and 3&times;3 cells, per-app Enable, AutoFit, Borderless.</figcaption></figure>
+      <figure><img src="screenshot-system.png" width="497" height="683" alt="Display & Settings tab" loading="lazy" decoding="async"><figcaption>Display &amp; Settings — display resolution hold, update check, and Process Protection.</figcaption></figure>
+      <figure><img src="screenshot-tray-menu.png" width="570" height="277" alt="Tray menu" loading="lazy" decoding="async"><figcaption>Tray menu — Show, About, Exit.</figcaption></figure>
     </div>
   </section>
 
@@ -86,8 +138,8 @@
     <h2>Adding programs</h2>
     <p>Drag a file from Explorer and drop it straight onto either list. The other way is the <strong>Add&hellip;</strong> button, which opens a file picker and takes several files at once. <strong>Remove</strong> deletes the row and also clears that program from every screen list; to change a row&rsquo;s file, remove it and add the new one.</p>
     <div class="shots">
-      <figure><img src="screenshot-programs-annotated.png" alt="Keep Apps Running tab with the Add button and the drop area marked"><figcaption>Keep Apps Running &mdash; the apps to keep running.</figcaption></figure>
-      <figure><img src="screenshot-position-annotated.png" alt="Arrange Windows tab with the same Add button and drop area marked"><figcaption>Arrange Windows &mdash; the same buttons and the same drop handling.</figcaption></figure>
+      <figure><img src="screenshot-programs-annotated.png" width="517" height="785" alt="Keep Apps Running tab with the Add button and the drop area marked" loading="lazy" decoding="async"><figcaption>Keep Apps Running &mdash; the apps to keep running.</figcaption></figure>
+      <figure><img src="screenshot-position-annotated.png" width="517" height="785" alt="Arrange Windows tab with the same Add button and drop area marked" loading="lazy" decoding="async"><figcaption>Arrange Windows &mdash; the same buttons and the same drop handling.</figcaption></figure>
     </div>
 
     <h3>Files it accepts</h3>
@@ -111,10 +163,10 @@
       <strong>These are design mock-ups, not real screens.</strong> Every number, line name, alarm, and tile layout here is invented for illustration; none of it is real production output. Any resemblance to an actual plant, line, or system is coincidental. Screenshots from real use cannot be published because they contain sensitive and confidential company data.
     </div>
     <div class="mocks">
-      <figure><img src="mock-2-apps.png" alt="Mockup: two apps side by side"><figcaption>Two apps, side by side.</figcaption></figure>
-      <figure><img src="mock-4-apps.png" alt="Mockup: four apps in a 2 by 2 grid"><figcaption>Four apps, 2&times;2.</figcaption></figure>
-      <figure><img src="mock-6-apps.png" alt="Mockup: six apps in a 3 by 2 grid"><figcaption>Six apps, 3&times;2.</figcaption></figure>
-      <figure><img src="mock-9-apps.png" alt="Mockup: nine apps in a 3 by 3 grid"><figcaption>Nine apps, 3&times;3 &mdash; the maximum per screen.</figcaption></figure>
+      <figure><img src="mock-2-apps.png" width="1250" height="812" alt="Mockup: two apps side by side" loading="lazy" decoding="async"><figcaption>Two apps, side by side.</figcaption></figure>
+      <figure><img src="mock-4-apps.png" width="1250" height="812" alt="Mockup: four apps in a 2 by 2 grid" loading="lazy" decoding="async"><figcaption>Four apps, 2&times;2.</figcaption></figure>
+      <figure><img src="mock-6-apps.png" width="1250" height="812" alt="Mockup: six apps in a 3 by 2 grid" loading="lazy" decoding="async"><figcaption>Six apps, 3&times;2.</figcaption></figure>
+      <figure><img src="mock-9-apps.png" width="1250" height="812" alt="Mockup: nine apps in a 3 by 3 grid" loading="lazy" decoding="async"><figcaption>Nine apps, 3&times;3 &mdash; the maximum per screen.</figcaption></figure>
     </div>
   </section>
 
@@ -136,7 +188,7 @@
     <p><a href="https://github.com/asqal90/TileKeeper/blob/main/docs/USER_GUIDE.md">User guide</a> · <a href="https://github.com/asqal90/TileKeeper">Source code</a></p>
   </section>
 
-  <footer>Builds are unsigned. Windows SmartScreen may show a warning. More projects: <a href="https://asqal90.github.io/">ASQAL90</a>.</footer>
+  <footer>Builds are unsigned. Windows SmartScreen may show a warning. More projects: <a href="https://asqal90.github.io/">ASQAL90</a> · <a href="https://asqal90.github.io/Pungkas/">Pungkas</a> · <a href="https://asqal90.github.io/PrayerAutomation/">Ayo Jama'ah!</a>.</footer>
 </main>
 </body>
 </html>
