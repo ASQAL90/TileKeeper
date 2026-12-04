@@ -858,12 +858,14 @@
       <h2><span class="chap-num">08</span> Assigning screens</h2>
       <p>
         Below the program lists are four boxes: <strong>Screen 1</strong> through <strong>Screen 4</strong>,
-        one per physical monitor. When a screen's monitor isn't currently connected, only its
-        <strong>Rows</strong>/<strong>Cols</strong>/<strong>AutoFit</strong>/grid preview gray out
+        one per physical monitor. When a screen's monitor isn't currently connected, its caption
+        changes to <strong>(not connected)</strong> and its <strong>Rows</strong>/<strong>Cols</strong>/
+        <strong>AutoFit</strong>/<strong>Borderless</strong> controls and +/- steppers gray out
         &mdash; plug the monitor in and those light up on their own, no restart needed. The
-        program checklist itself always stays clickable, even for a disconnected screen, so you
-        can check, uncheck, or reassign a program off it at any time without needing that monitor
-        plugged in.
+        checklist and grid stay usable for <strong>unchecking</strong> a program or
+        <strong>clearing</strong> a stale cell; new checks and new program-to-cell assignments need
+        the monitor connected. Checking that program on a connected screen automatically unchecks
+        the stale copy on the disconnected screen.
       </p>
       <div class="mockup">
         <div class="mockup-titlebar"><span>Screen 1</span><span>checklist + grid</span></div>
@@ -1056,9 +1058,9 @@
             <tr>
               <td>Screen 3 or 4's Rows/Cols/grid look grayed out</td>
               <td>That monitor isn't currently detected &mdash; connect it and those controls
-                re-enable immediately. The checklist itself stays usable either way; you can
-                still check, uncheck, or reassign a program on a disconnected screen and
-                <strong>Save</strong> persists it normally.</td>
+                re-enable immediately. The checklist and grid stay usable for unchecking a
+                program or clearing a stale cell; new checks and assignments need the monitor
+                connected.</td>
             </tr>
             <tr>
               <td>Saving is rejected with a grid-size error</td>

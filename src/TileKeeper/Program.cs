@@ -13,30 +13,6 @@ namespace TileKeeper
     /// </summary>
     static class Program
     {
-        private const string MinimalConfigSkeleton =
-@"<?xml version=""1.0"" encoding=""utf-8""?>
-<configuration>
-  <configSections>
-    <sectionGroup name=""userSettings"" type=""System.Configuration.UserSettingsGroup, System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"">
-      <section name=""TileKeeper.Properties.Settings"" type=""System.Configuration.ClientSettingsSection, System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"" allowExeDefinition=""MachineToLocalUser"" requirePermission=""false""/>
-    </sectionGroup>
-  </configSections>
-  <appSettings>
-    <add key=""EnableTerminateProtection"" value=""True""/>
-  </appSettings>
-  <startup>
-    <supportedRuntime version=""v4.0"" sku="".NETFramework,Version=v4.8""/>
-  </startup>
-  <userSettings>
-    <TileKeeper.Properties.Settings>
-      <setting name=""LastVersion"" serializeAs=""String"">
-        <value/>
-      </setting>
-    </TileKeeper.Properties.Settings>
-  </userSettings>
-</configuration>
-";
-
         /// <summary>
         /// Creates the main form and starts the WinForms message loop.
         ///
@@ -62,11 +38,24 @@ namespace TileKeeper
                     return;
                 }
 
-                // Repair a missing config in-process. Nothing has read ConfigurationManager yet,
-                // so writing the file now lets the first later AppSettings read succeed. The old
-                // Process.Start() relaunch could spawn a replacement on every launch (and, if the
-                // config was on a read-only path, kept doing so) — it is intentionally removed.
-                EnsureConfigFileExists();
+                // Resolve the file .NET actually loads once, and use the same value for repair,
+                // backup/restore and logging. Application.ExecutablePath + ".config" can point
+                // somewhere else under ClickOnce, which made repairs invisible to the running
+                // process and left the damaged file in place.
+                string configPath = ConfigRepair.ExeConfigPath();
+                Logger.Log($"Config path resolved to {configPath}.");
+                Logger.Log($"Config backup path is {ConfigRepair.BackupPathFor(configPath)}.");
+
+                // Remove only XML-invalid per-user Settings files. They are no longer used by
+                // TileKeeper (LastVersion is in app.config), but a stale corrupt file must not
+                // break a downgrade or a future Settings read.
+                ConfigRepair.ArchiveInvalidUserConfigs();
+
+                // Repair a missing, damaged, or incomplete config before anything reads
+                // ConfigurationManager. A missing file now restores the healthy AppData backup
+                // first instead of being replaced by a bare skeleton.
+                if (!RepairConfigIfNeeded(configPath))
+                    return;
 
                 // Lock down the process before any form or thread is created, unless the user
                 // opted out in app.config. A missing/invalid value keeps the protected behaviour.
@@ -93,30 +82,62 @@ namespace TileKeeper
         }
 
         /// <summary>
-        /// Recreates a missing exe.config in the current process. No new process is started:
-        /// the configuration system reads the file lazily on first use, and this runs before
-        /// any AppSettings access, so a plain write plus RefreshSection is sufficient. Removing
-        /// the old relaunch also removes the source of repeated instance launches.
+        /// Verifies the config can be read and repairs a damaged/incomplete file before any
+        /// AppSettings access. Returns false only when the file cannot be repaired, in which
+        /// case starting with an unreadable config would crash later anyway.
         /// </summary>
-        private static void EnsureConfigFileExists()
+        private static bool RepairConfigIfNeeded(string configPath)
         {
-            string configPath = Application.ExecutablePath + ".config";
-            if (File.Exists(configPath))
-                return;
-
+            ConfigRepairOutcome outcome;
             try
             {
-                File.WriteAllText(configPath, MinimalConfigSkeleton);
-                ConfigurationManager.RefreshSection("appSettings");
-                Logger.Log($"Recreated missing config at {configPath}.");
+                outcome = ConfigRepair.RepairStartup(
+                    configPath,
+                    ConfigRepair.BackupPathFor(configPath),
+                    ConfigRepair.BrokenArchiveDirectory());
             }
             catch (Exception ex)
             {
-                Logger.Log($"Could not recreate missing config at {configPath}: {ex.Message}");
+                Logger.Log($"Config repair failed: {ex}");
                 MessageBox.Show(
-                    "Could not create the configuration file. The program will start with default settings.\n\n" + ex.Message,
-                    "Configuration Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    "Could not read or repair the configuration file. The program will close.\n\n" + ex.Message,
+                    "Configuration Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
             }
+
+            // The repair writes outside the default ConfigurationManager instance; refresh so
+            // the first AppSettings read sees the restored/default values.
+            ConfigurationManager.RefreshSection("appSettings");
+
+            if (outcome == ConfigRepairOutcome.RestoredBackup)
+            {
+                Logger.Log($"Damaged config repaired from {ConfigRepair.BackupPathFor(configPath)}.");
+                MessageBox.Show(
+                    "TileKeeper found a damaged configuration file and restored the last saved backup.",
+                    "Configuration Restored", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else if (outcome == ConfigRepairOutcome.RecreatedDefaults)
+            {
+                Logger.Log("Damaged config could not be restored; defaults were recreated.");
+                MessageBox.Show(
+                    "TileKeeper could not restore a backup. Default settings were applied.",
+                    "Configuration Reset", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            else if (outcome == ConfigRepairOutcome.RepairedInPlace)
+            {
+                // A missing key/section is repaired silently; existing values were preserved.
+                Logger.Log($"Config repaired in place at {configPath}.");
+            }
+            else if (outcome == ConfigRepairOutcome.Failed)
+            {
+                Logger.Log($"Config repair failed for {configPath}.");
+                MessageBox.Show(
+                    "TileKeeper could not repair the configuration file. Check that the program folder is writable, then start TileKeeper again.",
+                    "Configuration Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+
+            return true;
         }
     }
 }

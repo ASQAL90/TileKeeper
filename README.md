@@ -73,7 +73,7 @@ Ada dua cara: seret file dari Explorer langsung ke daftar (tab **Keep Apps Runni
 
 File yang sama tidak ditambahkan dua kali. Dua shortcut ke program yang sama dengan argumen berbeda tetap jadi dua baris, jadi dua host VNC atau dua tampilan SCADA punya posisi sendiri-sendiri. TileKeeper tidak bisa menambahkan dirinya sendiri.
 
-File teks, dokumen, gambar, atau video belum bisa dijalankan ulang pada v1.2.2 — walaupun bisa dipilih lewat **All Files**. Rencana dukungan asosiasi file dan batasannya ada di [`docs/SUPPORTED-FILES.md`](docs/SUPPORTED-FILES.md).
+File teks, dokumen, gambar, atau video belum bisa dijalankan ulang — walaupun bisa dipilih lewat **All Files**. Rencana dukungan asosiasi file dan batasannya ada di [`docs/SUPPORTED-FILES.md`](docs/SUPPORTED-FILES.md).
 
 ## Contoh tata letak
 
@@ -90,7 +90,20 @@ Semua gambar di bagian ini adalah **mock desain, bukan tangkapan layar asli dan 
 
 ## Unduh
 
-### v1.2.2 (terbaru)
+### v1.2.3 (terbaru)
+
+Perbaikan rilis ini:
+
+- **Checklist Screen 1–4** dibangun ulang dari centang yang terlihat di UI. Uncheck yang belum disimpan tidak lagi muncul kembali saat aplikasi ditambah, dan aplikasi yang sama tidak bisa tercentang di dua layar. Baris grayed tetap bisa di-uncheck.
+- **Layar diskonek tetap bisa dibersihkan**: checklist dan grid map-nya aktif untuk uncheck, Clear cell, dan Auto-fill, tetapi program baru tidak bisa di-assign ke layar itu. Memindahkan program ke layar yang terhubung otomatis melepas centang lama di layar diskonek.
+- **Config lebih tahan rusak**: XML tidak valid, file kosong, key ganda, config hilang, atau config yang kehilangan sebagian key dipulihkan otomatis dari backup sehat atau digabung dengan default. Hasil repair ditulis ke file config yang benar-benar dibaca aplikasi; file rusak diarsipkan di `%AppData%\TileKeeper\broken\`. `user.config` tidak lagi dipakai untuk menyimpan versi, jadi error section `userSettings` tidak berulang.
+- **Timer divalidasi 1–3600 detik dan langsung ditulis balik**. Nilai kosong/non-angka memakai default, nilai ekstrem di-clamp; tidak ada lagi crash atau timer negatif/nol.
+- **Daftar CSV, slot, pin, dan reserved cell** lebih aman terhadap config yang tidak sejajar atau berisi nilai di luar grid 3×3.
+- **Backup tidak tertimpa config rusak**, dan gagal Save menampilkan error tanpa menutup jendela (termasuk pesan khusus untuk config read-only).
+
+Rilis `v1.2.2` tetap tersedia sebagai riwayat.
+
+### v1.2.2
 
 Perbaikan dan penyesuaian rilis ini:
 
@@ -112,7 +125,7 @@ Perbaikan rilis ini:
 - Mengatasi `NullReferenceException` saat checkbox **Enable** di **Arrange Windows** dicentang/centang ulang. Baris yang sedang ditambahkan/dihapus tidak lagi dibaca saat snapshot live diperbarui.
 - Menghilangkan jalur yang bisa membuat aplikasi membuka proses pengganti berulang kali; sekarang hanya satu instance yang diizinkan dan perbaikan `app.config` dilakukan di proses yang sama.
 
-Rilis `v1.2.0` dan `v1.2.1` tetap tersedia sebagai riwayat, tetapi paket `v1.2.2` adalah yang disarankan.
+Rilis `v1.2.0` dan `v1.2.1` tetap tersedia sebagai riwayat, tetapi paket `v1.2.3` adalah yang disarankan.
 
 ### v1.2.0
 
