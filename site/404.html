@@ -4,20 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f0f0f0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
 <title>Page not found — TileKeeper</title>
 <style>
-  :root { color-scheme: light dark; --bg:#0f172a; --card:#111c33; --fg:#e8eefc; --muted:#9fb0cd; --accent:#3b82f6; --link:#3b82f6; --border:#1f2f4d; }
-  @media (prefers-color-scheme: light) { :root { --bg:#f6f8fc; --card:#fff; --fg:#0f172a; --muted:#4b5b73; --border:#dbe3f0; --link:#1d4ed8; } }
+  :root { color-scheme: light dark; --bg:#0f172a; --card:#111c33; --fg:#e8eefc; --muted:#9fb0cd; --accent:#4fa8ff; --link:#4fa8ff; --border:#1f2f4d; --btn:#4fa8ff; --btn-fg:#0f172a; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f0f0f0; --card:#ffffff; --fg:#1a1a1a; --muted:#5a5a5a; --accent:#0057b8; --link:#0057b8; --border:#c8c8c8; --btn:#0057b8; --btn-fg:#ffffff; } }
   * { box-sizing: border-box; }
-  body { margin:0; min-height:100vh; display:grid; place-items:center; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); line-height:1.65; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); line-height:1.65; border-top:4px solid var(--accent); }
   main { max-width:560px; padding:32px 20px; text-align:center; }
   .code { font-size:4rem; font-weight:700; letter-spacing:-.04em; color:var(--accent); margin:0; }
   h1 { font-size:1.5rem; margin:0 0 12px; }
   p { color:var(--muted); margin:0 0 24px; }
   .links { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
-  a { color:var(--link); }
-  .btn { display:inline-block; padding:10px 18px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--fg); text-decoration:none; font-weight:600; }
-  .btn.primary { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+  a { color:var(--link); text-underline-offset:2px; }
+  .btn { display:inline-block; padding:10px 16px; border-radius:3px; border:1px solid var(--border); background:var(--card); color:var(--fg); text-decoration:none; font-weight:600; }
+  .btn:hover { border-color:var(--accent); }
+  .btn.primary { background:var(--btn); border-color:var(--btn); color:var(--btn-fg); }
+  a:focus-visible, .btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 </style>
 </head>
 <body>
