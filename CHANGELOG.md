@@ -1,10 +1,10 @@
 # Riwayat perubahan
 
-## Belum dirilis
+## v1.2.4
 - Ukuran jendela sekarang ikut diperiksa saat menentukan apakah jendela sudah berada di sel yang benar. Pemeriksaan lama hanya membandingkan titik tengah, jadi jendela full-screen di kolom tengah dianggap sudah pas di sel tengah dan tidak pernah dikecilkan ke petaknya setelah AutoFit diubah atau setelah restart. Saat AutoFit dimatikan, jendela juga sekarang selalu memenuhi area kerja monitor.
 - Pengaturan `Match largest` sekarang diambil dari baris yang cocok dengan argumen proses. Dua entri exe yang sama dengan argumen berbeda memakai pengaturan `Match largest` masing-masing.
 - Di border mode, jendela yang sedang maximized dikembalikan dulu ke keadaan normal sebelum ditempatkan ke sel, sehingga tidak ada lagi jendela yang tetap membawa status maximized setelah dipindah.
-- Screenshot di situs dan README sudah memakai tampilan versi 1.2.3.
+- Screenshot di situs dan README sudah memakai tampilan versi 1.2.4.
 
 ## v1.2.3
 - Checklist Screen 1–4 dibangun ulang dari centang yang terlihat di UI, bukan dari assignment tersimpan. Uncheck yang belum disimpan tidak lagi muncul kembali saat aplikasi ditambah, dan aplikasi yang sama tidak bisa tampil tercentang di dua layar.
