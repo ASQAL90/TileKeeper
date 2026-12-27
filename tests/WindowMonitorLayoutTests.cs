@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Drawing;
 using NUnit.Framework;
 using TileKeeper.Class;
 
@@ -156,6 +157,73 @@ namespace TileKeeper.Tests
 
             Assert.That(layout.Length, Is.EqualTo(1));
             Assert.That(cells.Length, Is.EqualTo(0));
+        }
+
+        // ── IsWindowInCorrectSection: size must match the target, not just the center ──
+
+        private static RECT Rect(int left, int top, int right, int bottom) =>
+            new RECT { Left = left, Top = top, Right = right, Bottom = bottom };
+
+        [Test]
+        public void IsWindowInCorrectSection_FullScreenWindowInMiddleCell_IsNotCorrect()
+        {
+            // 1x3 grid: middle cell is 640..1280, whose center (960,516) is also the
+            // full-screen center. A full-screen window must still be flagged so AutoFit
+            // shrinks it into the middle tile.
+            var area = new Rectangle(0, 0, 1920, 1032);
+            var layout = WindowMonitor.ComputeLayout(3, 1, 3);
+            var fullScreen = Rect(0, 0, 1920, 1032);
+
+            Assert.That(WindowMonitor.IsWindowInCorrectSection(fullScreen, area, layout, 1, true),
+                Is.False, "a full-screen window is larger than the middle tile and must be resized");
+        }
+
+        [Test]
+        public void IsWindowInCorrectSection_TileSizedWindowInMiddleCell_IsCorrect()
+        {
+            var area = new Rectangle(0, 0, 1920, 1032);
+            var layout = WindowMonitor.ComputeLayout(3, 1, 3);
+            var middleTile = Rect(640, 0, 1280, 1032);
+
+            Assert.That(WindowMonitor.IsWindowInCorrectSection(middleTile, area, layout, 1, true),
+                Is.True);
+        }
+
+        [Test]
+        public void IsWindowInCorrectSection_AutoFitOff_TileSizedWindowCentered_IsNotCorrect()
+        {
+            // AutoFit off means every window fills the working area. A tile-sized window
+            // that happens to be centered (middle column) must be expanded to full screen.
+            var area = new Rectangle(0, 0, 1920, 1032);
+            var layout = WindowMonitor.ComputeLayout(3, 1, 3);
+            var middleTile = Rect(640, 0, 1280, 1032);
+
+            Assert.That(WindowMonitor.IsWindowInCorrectSection(middleTile, area, layout, 1, false),
+                Is.False, "AutoFit off must require the full working area, not just a matching center");
+        }
+
+        [Test]
+        public void IsWindowInCorrectSection_AutoFitOff_FullWorkingArea_IsCorrect()
+        {
+            var area = new Rectangle(0, 0, 1920, 1032);
+            var layout = WindowMonitor.ComputeLayout(3, 1, 3);
+            var fullScreen = Rect(0, 0, 1920, 1032);
+
+            Assert.That(WindowMonitor.IsWindowInCorrectSection(fullScreen, area, layout, 1, false),
+                Is.True);
+        }
+
+        [Test]
+        public void IsWindowInCorrectSection_NonZeroMonitorOrigin_UsesAbsoluteTargetRect()
+        {
+            var area = new Rectangle(3840, 0, 1920, 1032);
+            var layout = WindowMonitor.ComputeLayout(2, 1, 2);
+            var rightTile = Rect(4800, 0, 5760, 1032);
+
+            Assert.That(WindowMonitor.IsWindowInCorrectSection(rightTile, area, layout, 1, true),
+                Is.True, "every monitor origin must be resolved in absolute screen coordinates");
+            Assert.That(WindowMonitor.IsWindowInCorrectSection(Rect(960, 0, 1920, 1032), area, layout, 1, true),
+                Is.False, "a tile-sized window on the wrong monitor must not count as correct");
         }
     }
 }
