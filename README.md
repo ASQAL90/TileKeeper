@@ -90,7 +90,16 @@ Semua gambar di bagian ini adalah **mock desain, bukan tangkapan layar asli dan 
 
 ## Unduh
 
-### v1.2.3 (terbaru)
+### v1.2.4 (terbaru)
+
+Perbaikan rilis ini:
+
+- **AutoFit lebih konsisten**: ukuran jendela ikut diperiksa saat menentukan apakah jendela sudah berada di petak yang benar. Jendela full-screen di kolom tengah tidak lagi tertinggal full-screen setelah AutoFit diubah atau setelah aplikasi dimulai ulang. Saat AutoFit dimatikan, jendela memenuhi area kerja monitor.
+- **`Match largest` per entri**: dua shortcut exe yang sama dengan argumen berbeda sekarang memakai pengaturan `Match largest` dari barisnya masing-masing.
+- **Border mode dan jendela maximized**: jendela maximized dikembalikan ke keadaan normal sebelum ditempatkan ke petak.
+- Screenshot di situs dan README diperbarui ke tampilan versi 1.2.4.
+
+### v1.2.3
 
 Perbaikan rilis ini:
 
@@ -125,7 +134,7 @@ Perbaikan rilis ini:
 - Mengatasi `NullReferenceException` saat checkbox **Enable** di **Arrange Windows** dicentang/centang ulang. Baris yang sedang ditambahkan/dihapus tidak lagi dibaca saat snapshot live diperbarui.
 - Menghilangkan jalur yang bisa membuat aplikasi membuka proses pengganti berulang kali; sekarang hanya satu instance yang diizinkan dan perbaikan `app.config` dilakukan di proses yang sama.
 
-Rilis `v1.2.0` dan `v1.2.1` tetap tersedia sebagai riwayat, tetapi paket `v1.2.3` adalah yang disarankan.
+Rilis `v1.2.0` dan `v1.2.1` tetap tersedia sebagai riwayat, tetapi paket `v1.2.4` adalah yang disarankan.
 
 ### v1.2.0
 

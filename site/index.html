@@ -111,7 +111,7 @@
       "description": "Utilitas tray Windows yang menjaga program pilihan tetap berjalan dan mengembalikan jendelanya ke monitor dan petak grid yang sudah dipilih.",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "1.2.3",
+      "softwareVersion": "1.2.4",
       "inLanguage": "en",
       "downloadUrl": "https://github.com/asqal90/TileKeeper/releases/latest",
       "screenshot": "https://asqal90.github.io/TileKeeper/screenshot-tray.png",
@@ -151,7 +151,7 @@
     </nav>
   </div>
   <header>
-    <h1>TileKeeper<span class="tag">v1.2.3</span></h1>
+    <h1>TileKeeper<span class="tag">v1.2.4</span></h1>
     <p class="tagline">Utilitas tray Windows yang menjaga program pilihan tetap berjalan dan mengembalikan jendelanya ke monitor dan petak grid yang sudah kamu pilih.</p>
     <div class="buttons">
       <a class="btn amber" href="https://github.com/asqal90/TileKeeper/releases/latest/download/TileKeeper-win.zip">Unduh untuk Windows</a>
@@ -161,13 +161,11 @@
   </header>
 
   <section>
-    <h2>Yang baru di v1.2.3<span class="tag">terbaru</span></h2>
+    <h2>Yang baru di v1.2.4<span class="tag">terbaru</span></h2>
     <ul>
-      <li><strong>Checklist Screen 1&ndash;4 diperbaiki</strong>: daftar program yang dibangun ulang tidak lagi memunculkan kembali centang yang baru saja dihapus, dan program yang sama tidak bisa tetap tercentang di dua layar.</li>
-      <li><strong>Layar yang terputus tetap bisa dibersihkan</strong>: program lama tetap bisa di-uncheck atau petaknya dikosongkan meskipun monitornya sedang dicabut. Centang dan penempatan baru menunggu sampai monitor tersambung kembali. Kalau program itu dicentang di layar yang tersambung, ia dipindahkan secara otomatis.</li>
-      <li><strong>Pemulihan config yang tuntas</strong>: <code>TileKeeper.exe.config</code> yang hilang, terpotong, atau tidak lengkap dibangun ulang dari cadangan yang sehat atau digabung dengan nilai bawaan. File hasil perbaikan itulah yang benar-benar dibaca aplikasi. File rusak diarsipkan di <code>%AppData%\TileKeeper\broken\</code>.</li>
-      <li><strong>Timer dan penyimpanan read-only</strong>: nilai siklus yang tidak valid dibatasi ke 1&ndash;3600 detik lalu ditulis balik ke config. Config read-only melaporkan nama file persisnya dan membiarkan jendela tetap terbuka, bukan mengaku berhasil.</li>
-      <li><strong>Tidak ada lagi loop <code>user.config</code></strong>: penanda versi dipindah ke <code>appSettings</code>, jadi <code>user.config</code> lama tidak bisa lagi memicu dialog &ldquo;Unrecognized configuration section userSettings&rdquo; setiap kali aplikasi dibuka.</li>
+      <li><strong>AutoFit lebih konsisten</strong>: ukuran jendela ikut diperiksa, jadi jendela full-screen di kolom tengah ikut masuk ke petaknya saat AutoFit dinyalakan atau aplikasi dimulai ulang. Saat AutoFit dimatikan, jendela memenuhi area kerja monitor.</li>
+      <li><strong><code>Match largest</code> per entri</strong>: dua shortcut exe yang sama dengan argumen berbeda memakai pengaturan <code>Match largest</code> dari barisnya masing-masing.</li>
+      <li><strong>Border mode dan jendela maximized</strong>: jendela maximized dikembalikan ke keadaan normal lebih dulu sebelum ditempatkan ke petak.</li>
     </ul>
   </section>
 

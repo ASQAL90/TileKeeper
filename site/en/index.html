@@ -111,7 +111,7 @@
       "description": "A Windows tray utility that keeps selected programs running and restores their windows to the monitors and grid cells you chose.",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "1.2.3",
+      "softwareVersion": "1.2.4",
       "inLanguage": "en",
       "downloadUrl": "https://github.com/asqal90/TileKeeper/releases/latest",
       "screenshot": "https://asqal90.github.io/TileKeeper/screenshot-tray.png",
@@ -151,7 +151,7 @@
     </nav>
   </div>
   <header>
-    <h1>TileKeeper<span class="tag">v1.2.3</span></h1>
+    <h1>TileKeeper<span class="tag">v1.2.4</span></h1>
     <p class="tagline">A Windows tray utility that keeps selected programs running and restores their windows to the monitors and grid cells you chose.</p>
     <div class="buttons">
       <a class="btn amber" href="https://github.com/asqal90/TileKeeper/releases/latest/download/TileKeeper-win.zip">Download for Windows</a>
@@ -161,13 +161,11 @@
   </header>
 
   <section>
-    <h2>What's new in v1.2.3<span class="tag">latest</span></h2>
+    <h2>What's new in v1.2.4<span class="tag">latest</span></h2>
     <ul>
-      <li><strong>Screen 1&ndash;4 checklist fixed</strong>: rebuilding the program list no longer resurrects assignments you just unchecked, and the same program cannot stay checked on two screens.</li>
-      <li><strong>Disconnected screens stay cleanable</strong>: uncheck a stale program or clear a cell even when its monitor is unplugged; new checks and assignments wait until the monitor is connected. Checking the program on a connected screen moves it automatically.</li>
-      <li><strong>Config recovery that sticks</strong>: a missing, truncated, or incomplete <code>TileKeeper.exe.config</code> is rebuilt from a healthy backup or merged defaults, and the repaired file is the one the app actually reads. Damaged files are archived under <code>%AppData%\TileKeeper\broken\</code>.</li>
-      <li><strong>Timers and read-only saves</strong>: invalid cycle values are clamped to 1&ndash;3600 seconds and written back to the config; a read-only config reports the exact file and leaves the window open instead of claiming success.</li>
-      <li><strong>No more user.config loop</strong>: the version marker moved into <code>appSettings</code>, so a stale <code>user.config</code> can no longer trigger the &ldquo;Unrecognized configuration section userSettings&rdquo; dialog on every launch.</li>
+      <li><strong>More consistent AutoFit</strong>: the check now includes window size, so a full-screen window in the middle column is resized into its tile when AutoFit is turned on or the app restarts. With AutoFit off, windows fill the monitor working area.</li>
+      <li><strong>Per-entry <code>Match largest</code></strong>: two shortcuts to the same exe with different arguments use the <code>Match largest</code> setting from their own row.</li>
+      <li><strong>Border mode and maximized windows</strong>: a maximized window is restored to its normal state before it is placed into its tile.</li>
     </ul>
   </section>
 
