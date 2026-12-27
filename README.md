@@ -77,16 +77,16 @@ File teks, dokumen, gambar, atau video belum bisa dijalankan ulang — walaupun 
 
 ## Contoh tata letak
 
-Ilustrasi satu layar monitor dengan jumlah aplikasi berbeda: production counter, SCADA, quality, server dan network monitoring, CCTV, dan daftar alarm.
+Simulasi perilaku TileKeeper di beberapa monitor untuk kebutuhan industri: SCADA Line 1, PIB Monitoring, Production Performance, Quality Tracking, Production Lot Tracking, Alarm Management, Utility & Energy, CCTV, serta Server & Network. Saat **Borderless** tidak dicentang, jendela WinForms/WPF tetap memakai title bar dan border tipis; saat Borderless aktif, title bar dan bordernya dihapus sehingga jendela menempel edge-to-edge. Saat **AutoFit** aktif, setiap jendela mengisi petaknya; saat AutoFit mati, setiap program memenuhi area kerja monitor.
 
-Semua gambar di bagian ini adalah **mock desain, bukan tangkapan layar asli dan bukan hasil produksi nyata**. Angka, nama line, alarm, dan tata letaknya dibuat-buat untuk ilustrasi. Kalau ada kemiripan dengan pabrik, line, atau sistem tertentu, itu kebetulan. Tangkapan layar penggunaan asli tidak bisa dipublikasikan karena menyangkut sensitivitas dan kerahasiaan data perusahaan.
+Semua gambar di bagian ini adalah **mock desain, bukan tangkapan layar asli dan bukan hasil produksi nyata**. Angka, nama line, alarm, monitor, aplikasi, dan tata letaknya dibuat-buat untuk ilustrasi. Kalau ada kemiripan dengan pabrik, line, atau sistem tertentu, itu kebetulan. Tangkapan layar penggunaan asli tidak bisa dipublikasikan karena menyangkut sensitivitas dan kerahasiaan data perusahaan.
 
 |  |  |
 |---|---|
-| ![2 aplikasi](site/mock-2-apps.png) | ![4 aplikasi](site/mock-4-apps.png) |
-| Dua aplikasi berdampingan | Empat aplikasi, 2×2 |
-| ![6 aplikasi](site/mock-6-apps.png) | ![9 aplikasi](site/mock-9-apps.png) |
-| Enam aplikasi, 3×2 | Sembilan aplikasi, 3×3 (maksimal per layar) |
+| ![SCADA borderless dan PIB Monitoring dengan title bar serta border](site/mock-2-apps.png) | ![Kombinasi Borderless on/off dan AutoFit on/off di empat monitor](site/mock-4-apps.png) |
+| AutoFit aktif: SCADA borderless, PIB border mode (title bar + border tipis) | Empat monitor: SCADA borderless, PIB border mode, Performance + Quality bertitle bar, Lot Tracking full-area saat AutoFit mati |
+| ![Tiga monitor dengan borderless, border mode, dan AutoFit mati](site/mock-6-apps.png) | ![Empat monitor dengan borderless dan border mode bergantian](site/mock-9-apps.png) |
+| Tiga monitor: control borderless, production border mode, traceability full-area tanpa title bar (AutoFit mati) | Empat monitor, sembilan aplikasi: borderless dan border mode bergantian, AutoFit aktif |
 
 ## Unduh
 
