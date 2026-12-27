@@ -76,6 +76,7 @@ namespace TileKeeper.Class
         private const uint WS_CAPTION     = 0x00C00000; // Title bar (includes WS_BORDER)
         private const uint WS_THICKFRAME  = 0x00040000; // Resizable border
         private const uint WS_MAXIMIZEBOX = 0x00010000; // Maximize button in title bar
+        private const uint WS_MAXIMIZE    = 0x01000000; // Window is currently maximized
 
         // ── Extended window style bit flags ──────────────────────────────────
         private const uint WS_EX_CLIENTEDGE = 0x00000200; // Etched 3-D edge visible on all sides
@@ -221,16 +222,21 @@ namespace TileKeeper.Class
                 {
                     try
                     {
+                        // Resolve the screen and exact row this process belongs to first. A
+                        // screen's Programs list can contain the same exe more than once (two
+                        // shortcuts, different args), and the MatchLargest flag belongs to the
+                        // args-matched row — not to the first row with that process name.
+                        if (!TryFindScreenMatch(assignments, n, process.ProcessName,
+                                                () => _api.GetProcessCommandLine(process.Id),
+                                                out int s, out int matchedIdx))
+                            continue;
+
                         // A program can opt into "match largest visible window" (MatchLargest)
                         // to avoid a floating/secondary top-level window of the same process
                         // being mistaken for the app's real main window by MainWindowHandle.
-                        bool matchLargest = false;
-                        for (int ts = 0; ts < n && !matchLargest; ts++)
-                        {
-                            int tidx = IndexOf(assignments[ts].Programs, process.ProcessName);
-                            if (tidx >= 0 && assignments[ts].MatchLargest != null && tidx < assignments[ts].MatchLargest.Count)
-                                matchLargest = assignments[ts].MatchLargest[tidx];
-                        }
+                        bool matchLargest = assignments[s].MatchLargest != null
+                            && matchedIdx < assignments[s].MatchLargest.Count
+                            && assignments[s].MatchLargest[matchedIdx];
                         IntPtr hWnd = matchLargest ? ResolveLargestVisibleWindow(process.Id, windowsByPid) : process.MainWindowHandle;
 
                         // Skip processes with no visible main window (e.g. background services)
@@ -239,91 +245,43 @@ namespace TileKeeper.Class
 
                         _api.GetWindowRect(hWnd, out RECT rect);
 
-                        // Assign to the first screen whose configured list contains the process
-                        string cmdLineCache = null;
-                        bool cmdLineFetched = false;
-                        for (int s = 0; s < n; s++)
-                        {
-                            if (!detected[s]) continue;
+                        // Window belongs on this screen — check if it is already there
+                        int cell = cells[s][matchedIdx];
 
-                            // A screen's Programs list can contain the same exe more than once
-                            // (two shortcuts, different args) — try every occurrence on this
-                            // screen before giving up on it and moving to the next screen.
-                            List<int> idxs = AllIndexesOf(assignments[s].Programs, process.ProcessName);
-                            if (idxs.Count == 0) continue;
+                        // Borderless switched off for this screen: give every tracked window
+                        // a title bar with a thin border but NO WS_THICKFRAME (whose invisible
+                        // resize border would leave a wide seam between adjacent tiles).
+                        // Applied here — before the in-place short-circuit below — so an
+                        // "uncheck" restyles windows already sitting in their correct cell on
+                        // the next tick, no app restart needed.
+                        bool styleChanged = false;
+                        if (!assignments[s].Borderless)
+                            styleChanged = EnsureThinFrame(hWnd);
+                        // Borderless switched on: strip chrome from windows already sitting
+                        // in their correct cell too (the move path below only sees windows
+                        // that need repositioning, so without this an in-place window would
+                        // keep its frame). Idempotent via the _stripped map.
+                        else if (!_stripped.ContainsKey(hWnd))
+                            styleChanged = StripFrame(hWnd);
 
-                            int matchedIdx = -1;
-                            bool matchedArgsMatch = false;
-                            foreach (int idx in idxs)
-                            {
-                                // A process only counts as this program when the captured command
-                                // line matches the configured args. Empty args short-circuit to the
-                                // historic name-only path; a null WMI capture (unavailable) falls
-                                // back to name-only too — never a hard block.
-                                string baseArgs = assignments[s].Args != null && idx < assignments[s].Args.Count
-                                    ? assignments[s].Args[idx]
-                                    : "";
-                                bool argsMatch = true;
-                                if (!string.IsNullOrEmpty(baseArgs))
-                                {
-                                    if (!cmdLineFetched)
-                                    {
-                                        cmdLineCache = _api.GetProcessCommandLine(process.Id);
-                                        cmdLineFetched = true;
-                                    }
-                                    argsMatch = string.IsNullOrWhiteSpace(cmdLineCache)
-                                        ? true // WMI unavailable — fall back to name-only match
-                                        : CommandLineMatchesArgs(cmdLineCache, baseArgs);
-                                }
+                        // A frame change makes apps resize their own outer rect (they keep
+                        // the client area when WS_CAPTION flips), so the window can drift
+                        // short of its tile. Push every style-changed window through the move
+                        // batch to re-assert the exact tile rect once (in addition to any
+                        // genuinely out-of-place windows). Later ticks see the exact rect and
+                        // skip, so this is one-time per toggle.
+                        if (styleChanged)
+                            styleChangedOnScreen[s] = true;
 
-                                matchedIdx = idx;
-                                matchedArgsMatch = argsMatch;
-                                if (argsMatch)
-                                    break;
-                            }
+                        if (styleChanged
+                            || !IsWindowInCorrectSection(rect, screens[s].WorkingArea, layout[s], cell, assignments[s].AutoFit))
+                            screenHandles[s].Add((hWnd, cell));
 
-                            if (!matchedArgsMatch)
-                                continue; // try the next screen; if none qualifies the process is left alone
-
-                            // Window belongs on this screen — check if it is already there
-                            int cell = cells[s][matchedIdx];
-
-                            // Borderless switched off for this screen: give every tracked window
-                            // a title bar with a thin border but NO WS_THICKFRAME (whose invisible
-                            // resize border would leave a wide seam between adjacent tiles).
-                            // Applied here — before the in-place short-circuit below — so an
-                            // "uncheck" restyles windows already sitting in their correct cell on
-                            // the next tick, no app restart needed.
-                            bool styleChanged = false;
-                            if (!assignments[s].Borderless)
-                                styleChanged = EnsureThinFrame(hWnd);
-                            // Borderless switched on: strip chrome from windows already sitting
-                            // in their correct cell too (the move path below only sees windows
-                            // that need repositioning, so without this an in-place window would
-                            // keep its frame). Idempotent via the _stripped map.
-                            else if (!_stripped.ContainsKey(hWnd))
-                                styleChanged = StripFrame(hWnd);
-
-                            // A frame change makes apps resize their own outer rect (they keep
-                            // the client area when WS_CAPTION flips), so the window can drift
-                            // short of its tile. Push every style-changed window through the move
-                            // batch to re-assert the exact tile rect once (in addition to any
-                            // genuinely out-of-place windows). Later ticks see the exact rect and
-                            // skip, so this is one-time per toggle.
-                            if (styleChanged)
-                                styleChangedOnScreen[s] = true;
-
-                            if (styleChanged
-                                || !IsWindowInCorrectSection(rect, screens[s].WorkingArea, layout[s], cell, assignments[s].AutoFit))
-                                screenHandles[s].Add((hWnd, cell));
-
-                            // Border mode keeps a full list of every matched window so its exact
-                            // tile can be re-asserted on every tick (settle, below) even when the
-                            // window's center still looks right after the app shrank itself.
-                            if (!assignments[s].Borderless)
-                                matchedOnScreen[s].Add((hWnd, cell));
-                            break;
-                        }
+                        // Border mode keeps a full list of every matched window so its exact
+                        // tile can be re-asserted on every tick (settle, below) even when the
+                        // window's center still looks right after the app shrank itself.
+                        if (!assignments[s].Borderless)
+                            matchedOnScreen[s].Add((hWnd, cell));
                     }
                     catch
                     {
@@ -558,31 +516,83 @@ namespace TileKeeper.Class
         }
 
         /// <summary>
-        /// Determines whether a window's current on-screen center matches the expected
-        /// center of tile <paramref name="cell"/> in the layout.
+        /// Determines whether a window's bounding rect matches the exact target tile
+        /// <paramref name="cell"/> in the layout (or the whole working area when AutoFit is off).
         ///
-        /// The check is center-point based: the midpoint of the window's bounding rect
-        /// is compared to the midpoint of its target tile. This avoids false positives
-        /// when the window has a non-standard size but is still correctly placed.
+        /// Comparing only the center point is not enough: on odd grids the middle tile shares
+        /// its center with the whole screen, so a full-screen window looked "correct" in the
+        /// middle tile (and a tile-sized window looked correct when AutoFit was switched off),
+        /// leaving it at the wrong size after an AutoFit toggle or a fresh start.
         /// </summary>
         internal static bool IsWindowInCorrectSection(RECT rect, Rectangle workingArea, CellRect[] layout, int cell, bool autoFit)
         {
-            int cx = (rect.Left + rect.Right)  / 2;
-            int cy = (rect.Top  + rect.Bottom) / 2;
-
             // autoFit=false (or an empty layout) means every program fills the whole screen
             if (!autoFit || layout == null || layout.Length == 0)
-            {
-                int areaCx = workingArea.Left + workingArea.Width  / 2;
-                int areaCy = workingArea.Top  + workingArea.Height / 2;
-                return cx == areaCx && cy == areaCy;
-            }
+                return SameRect(rect, workingArea);
 
             if (cell < 0) cell = 0;
             if (cell >= layout.Length) cell = cell % layout.Length;
 
             Rectangle target = CellRectToRectangle(layout[cell], workingArea);
-            return cx == target.Left + target.Width / 2 && cy == target.Top + target.Height / 2;
+            return SameRect(rect, target);
+        }
+
+        private static bool SameRect(RECT rect, Rectangle target) =>
+            rect.Left == target.Left && rect.Top == target.Top
+            && rect.Right == target.Right && rect.Bottom == target.Bottom;
+
+        /// <summary>
+        /// Finds the first screen in monitor order and the first row on that screen whose process
+        /// name matches <paramref name="processName"/> and whose configured args (if any) match
+        /// the captured command line. The command line is fetched lazily at most once per
+        /// process; a null/empty capture (WMI unavailable) falls back to the historic name-only
+        /// match. Empty args short-circuit without fetching the command line at all.
+        /// </summary>
+        internal static bool TryFindScreenMatch(ScreenAssignment[] assignments, int count,
+                                                string processName, Func<string> getCommandLine,
+                                                out int screenIndex, out int programIndex)
+        {
+            screenIndex = -1;
+            programIndex = -1;
+            string cmdLine = null;
+            bool cmdLineFetched = false;
+
+            int n = Math.Min(count, assignments != null ? assignments.Length : 0);
+            for (int s = 0; s < n; s++)
+            {
+                ScreenAssignment a = assignments[s];
+                if (a == null || a.Programs == null)
+                    continue;
+
+                List<int> idxs = AllIndexesOf(a.Programs, processName);
+                if (idxs.Count == 0)
+                    continue;
+
+                // Try every occurrence on this screen (same exe, different args) before
+                // moving on to the next screen.
+                foreach (int idx in idxs)
+                {
+                    string baseArgs = a.Args != null && idx < a.Args.Count ? a.Args[idx] : "";
+                    bool argsMatch = true;
+                    if (!string.IsNullOrEmpty(baseArgs))
+                    {
+                        if (!cmdLineFetched)
+                        {
+                            cmdLine = getCommandLine != null ? getCommandLine() : null;
+                            cmdLineFetched = true;
+                        }
+                        argsMatch = string.IsNullOrWhiteSpace(cmdLine)
+                            || CommandLineMatchesArgs(cmdLine, baseArgs);
+                    }
+                    if (!argsMatch)
+                        continue;
+
+                    screenIndex = s;
+                    programIndex = idx;
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>
@@ -801,10 +811,11 @@ namespace TileKeeper.Class
                 // Borderless was switched off — title bar only, no thick resize frame
                 EnsureThinFrame(hWnd);
             }
-            else if (_api.IsIconic(hWnd))
+            else if (_api.IsIconic(hWnd) || (style & WS_MAXIMIZE) != 0)
             {
-                // Minimized window without tracked chrome: SW_SHOW does NOT un-minimize it, so
-                // SetWindowPos below would be a silent no-op at (-32000,-32000). SW_RESTORE
+                // Minimized or maximized window without tracked chrome: SW_SHOW leaves the
+                // window state as-is, so SetWindowPos would either be a silent no-op at
+                // (-32000,-32000) or resize a window that still carries WS_MAXIMIZE. SW_RESTORE
                 // brings it back to normal state first.
                 _api.ShowWindow(hWnd, SW_RESTORE);
             }
