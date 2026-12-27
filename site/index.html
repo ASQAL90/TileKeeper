@@ -1,32 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TileKeeper — keep programs running and tiled</title>
-<meta name="description" content="Windows tray utility that keeps selected programs running and restores their windows to configured monitors and grid cells.">
+<title>TileKeeper — jaga program tetap berjalan dan jendelanya tetap tertata</title>
+<meta name="description" content="Utilitas tray Windows yang menjaga program pilihan tetap berjalan dan mengembalikan jendelanya ke monitor dan petak grid yang sudah diatur.">
 <meta name="author" content="ASQAL90">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f0f0f0">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
 <link rel="canonical" href="https://asqal90.github.io/TileKeeper/">
+<link rel="alternate" hreflang="id" href="https://asqal90.github.io/TileKeeper/">
+<link rel="alternate" hreflang="en" href="https://asqal90.github.io/TileKeeper/en/">
+<link rel="alternate" hreflang="x-default" href="https://asqal90.github.io/TileKeeper/">
 <link rel="icon" type="image/png" href="icon-256.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:title" content="TileKeeper — keep programs running and tiled">
-<meta property="og:description" content="A Windows tray utility that keeps selected programs running and restores their windows to the monitors and grid cells you chose.">
+<meta property="og:title" content="TileKeeper — jaga program tetap berjalan dan jendelanya tetap tertata">
+<meta property="og:description" content="Utilitas tray Windows yang menjaga program pilihan tetap berjalan dan mengembalikan jendelanya ke monitor dan petak grid yang sudah kamu pilih.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://asqal90.github.io/TileKeeper/">
 <meta property="og:site_name" content="ASQAL90">
-<meta property="og:locale" content="en_US">
+<meta property="og:locale" content="id_ID">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://asqal90.github.io/TileKeeper/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="TileKeeper — Windows tray utility for keeping programs running and windows tiled">
+<meta property="og:image:alt" content="TileKeeper — utilitas tray Windows untuk menjaga program tetap berjalan dan jendelanya tetap tertata">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="TileKeeper — keep programs running and tiled">
-<meta name="twitter:description" content="Keep selected programs running and restore their windows to the monitors and grid cells you chose. Portable for Windows 10/11.">
+<meta name="twitter:title" content="TileKeeper — jaga program tetap berjalan dan jendelanya tetap tertata">
+<meta name="twitter:description" content="Jaga program pilihan tetap berjalan dan kembalikan jendelanya ke monitor dan petak grid yang sudah kamu pilih. Portabel untuk Windows 10/11.">
 <meta name="twitter:image" content="https://asqal90.github.io/TileKeeper/og-image.jpg">
-<meta name="twitter:image:alt" content="TileKeeper — Windows tray utility for keeping programs running and windows tiled">
+<meta name="twitter:image:alt" content="TileKeeper — utilitas tray Windows untuk menjaga program tetap berjalan dan jendelanya tetap tertata">
 <style>
   :root {
     color-scheme: light dark;
@@ -48,6 +52,11 @@
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; border-top: 4px solid var(--accent); }
   .wrap { max-width: 980px; margin: 0 auto; padding: 44px 20px 64px; }
+  .topbar { display:flex; justify-content:flex-end; margin-bottom: 6px; }
+  .lang-switch { display:inline-flex; align-items:center; gap:2px; padding:3px; border:1px solid var(--border-strong); border-radius:999px; font-size:.8rem; font-weight:700; letter-spacing:.03em; }
+  .lang-switch a { display:inline-block; padding:3px 10px; border-radius:999px; text-decoration:none; color:var(--muted); }
+  .lang-switch a:hover { background:var(--hover); color:var(--fg); }
+  .lang-switch .active { background:var(--btn); color:var(--btn-fg); }
   header { text-align: center; }
   h1 { font-size: 2.4rem; margin: 0 0 8px; letter-spacing: -.02em; }
   .tagline { color: var(--muted); font-size: 1.1rem; margin: 0 auto 28px; max-width: 640px; }
@@ -99,7 +108,7 @@
       "@id": "https://asqal90.github.io/TileKeeper/#app",
       "name": "TileKeeper",
       "url": "https://asqal90.github.io/TileKeeper/",
-      "description": "A Windows tray utility that keeps selected programs running and restores their windows to the monitors and grid cells you chose.",
+      "description": "Utilitas tray Windows yang menjaga program pilihan tetap berjalan dan mengembalikan jendelanya ke monitor dan petak grid yang sudah dipilih.",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
       "softwareVersion": "1.2.3",
@@ -109,12 +118,12 @@
       "license": "https://github.com/asqal90/TileKeeper/blob/main/LICENSE",
       "sameAs": "https://github.com/ASQAL90/TileKeeper",
       "featureList": [
-        "Keeps selected programs running",
-        "Restores windows to chosen monitors and 3x3 grid cells",
-        "Per-app AutoFit and borderless options",
-        "Portable Windows tray utility"
+        "Menjaga program pilihan tetap berjalan",
+        "Mengembalikan jendela ke monitor dan petak grid 3×3 yang dipilih",
+        "Opsi AutoFit dan borderless per aplikasi",
+        "Utilitas tray Windows portabel"
       ],
-      "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" },
+      "offers": { "@type": "Offer", "price": 0, "priceCurrency": "IDR" },
       "author": {
         "@type": "Person",
         "name": "ASQAL90",
@@ -135,94 +144,100 @@
 </head>
 <body>
 <main class="wrap">
+  <div class="topbar">
+    <nav class="lang-switch" aria-label="Pilih bahasa">
+      <a href="./" hreflang="id" lang="id" class="active" aria-current="page">ID</a>
+      <a href="en/" hreflang="en" lang="en">EN</a>
+    </nav>
+  </div>
   <header>
     <h1>TileKeeper<span class="tag">v1.2.3</span></h1>
-    <p class="tagline">A Windows tray utility that keeps selected programs running and restores their windows to the monitors and grid cells you chose.</p>
+    <p class="tagline">Utilitas tray Windows yang menjaga program pilihan tetap berjalan dan mengembalikan jendelanya ke monitor dan petak grid yang sudah kamu pilih.</p>
     <div class="buttons">
-      <a class="btn amber" href="https://github.com/asqal90/TileKeeper/releases/latest/download/TileKeeper-win.zip">Download for Windows</a>
-      <a class="btn" href="https://github.com/asqal90/TileKeeper/releases/latest">All releases</a>
+      <a class="btn amber" href="https://github.com/asqal90/TileKeeper/releases/latest/download/TileKeeper-win.zip">Unduh untuk Windows</a>
+      <a class="btn" href="https://github.com/asqal90/TileKeeper/releases/latest">Semua rilis</a>
     </div>
-    <p class="meta">Windows 10/11 · .NET Framework 4.8 · portable ZIP</p>
+    <p class="meta">Windows 10/11 · .NET Framework 4.8 · ZIP portabel</p>
   </header>
 
   <section>
-    <h2>What's new in v1.2.3<span class="tag">latest</span></h2>
+    <h2>Yang baru di v1.2.3<span class="tag">terbaru</span></h2>
     <ul>
-      <li><strong>Screen 1&ndash;4 checklist fixed</strong>: rebuilding the program list no longer resurrects assignments you just unchecked, and the same program cannot stay checked on two screens.</li>
-      <li><strong>Disconnected screens stay cleanable</strong>: uncheck a stale program or clear a cell even when its monitor is unplugged; new checks and assignments wait until the monitor is connected. Checking the program on a connected screen moves it automatically.</li>
-      <li><strong>Config recovery that sticks</strong>: a missing, truncated, or incomplete <code>TileKeeper.exe.config</code> is rebuilt from a healthy backup or merged defaults, and the repaired file is the one the app actually reads. Damaged files are archived under <code>%AppData%\TileKeeper\broken\</code>.</li>
-      <li><strong>Timers and read-only saves</strong>: invalid cycle values are clamped to 1&ndash;3600 seconds and written back to the config; a read-only config reports the exact file and leaves the window open instead of claiming success.</li>
-      <li><strong>No more user.config loop</strong>: the version marker moved into <code>appSettings</code>, so a stale <code>user.config</code> can no longer trigger the &ldquo;Unrecognized configuration section userSettings&rdquo; dialog on every launch.</li>
+      <li><strong>Checklist Screen 1&ndash;4 diperbaiki</strong>: daftar program yang dibangun ulang tidak lagi memunculkan kembali centang yang baru saja dihapus, dan program yang sama tidak bisa tetap tercentang di dua layar.</li>
+      <li><strong>Layar yang terputus tetap bisa dibersihkan</strong>: program lama tetap bisa di-uncheck atau petaknya dikosongkan meskipun monitornya sedang dicabut. Centang dan penempatan baru menunggu sampai monitor tersambung kembali. Kalau program itu dicentang di layar yang tersambung, ia dipindahkan secara otomatis.</li>
+      <li><strong>Pemulihan config yang tuntas</strong>: <code>TileKeeper.exe.config</code> yang hilang, terpotong, atau tidak lengkap dibangun ulang dari cadangan yang sehat atau digabung dengan nilai bawaan. File hasil perbaikan itulah yang benar-benar dibaca aplikasi. File rusak diarsipkan di <code>%AppData%\TileKeeper\broken\</code>.</li>
+      <li><strong>Timer dan penyimpanan read-only</strong>: nilai siklus yang tidak valid dibatasi ke 1&ndash;3600 detik lalu ditulis balik ke config. Config read-only melaporkan nama file persisnya dan membiarkan jendela tetap terbuka, bukan mengaku berhasil.</li>
+      <li><strong>Tidak ada lagi loop <code>user.config</code></strong>: penanda versi dipindah ke <code>appSettings</code>, jadi <code>user.config</code> lama tidak bisa lagi memicu dialog &ldquo;Unrecognized configuration section userSettings&rdquo; setiap kali aplikasi dibuka.</li>
     </ul>
   </section>
 
-  <img class="shot" src="screenshot-tray.png" width="1200" height="675" alt="TileKeeper tray menu screenshot" loading="lazy" decoding="async">
+  <img class="shot" src="screenshot-tray.png" width="1200" height="675" alt="Tangkapan layar menu tray TileKeeper" loading="lazy" decoding="async">
 
   <section>
-    <h2>Screenshots</h2>
+    <h2>Tangkapan layar</h2>
     <div class="shots">
-      <figure><img src="screenshot-programs.png" width="497" height="683" alt="Keep Apps Running tab" loading="lazy" decoding="async"><figcaption>Keep Apps Running — the keep-alive list; per-app Enable, Add and Remove; 15s cycle.</figcaption></figure>
-      <figure><img src="screenshot-position.png" width="497" height="683" alt="Arrange Windows tab" loading="lazy" decoding="async"><figcaption>Arrange Windows — assign programs to screens and 3&times;3 cells, per-app Enable, AutoFit, Borderless.</figcaption></figure>
-      <figure><img src="screenshot-system.png" width="497" height="683" alt="Display & Settings tab" loading="lazy" decoding="async"><figcaption>Display &amp; Settings — display resolution hold, update check, and Process Protection.</figcaption></figure>
-      <figure><img src="screenshot-tray-menu.png" width="570" height="277" alt="Tray menu" loading="lazy" decoding="async"><figcaption>Tray menu — Show, About, Exit.</figcaption></figure>
+      <figure><img src="screenshot-programs.png" width="497" height="683" alt="Tab Keep Apps Running" loading="lazy" decoding="async"><figcaption>Keep Apps Running &mdash; daftar aplikasi yang dijaga tetap berjalan; Enable per aplikasi, Add dan Remove; siklus 15 detik.</figcaption></figure>
+      <figure><img src="screenshot-position.png" width="497" height="683" alt="Tab Arrange Windows" loading="lazy" decoding="async"><figcaption>Arrange Windows &mdash; tempatkan program di layar dan petak 3&times;3, Enable per aplikasi, AutoFit, Borderless.</figcaption></figure>
+      <figure><img src="screenshot-system.png" width="497" height="683" alt="Tab Display &amp; Settings" loading="lazy" decoding="async"><figcaption>Display &amp; Settings &mdash; tahan resolusi layar, cek pembaruan, dan Process Protection.</figcaption></figure>
+      <figure><img src="screenshot-tray-menu.png" width="570" height="277" alt="Menu tray TileKeeper" loading="lazy" decoding="async"><figcaption>Menu tray &mdash; Show, About, Exit.</figcaption></figure>
     </div>
   </section>
 
   <section>
-    <h2>Adding programs</h2>
-    <p>Drag a file from Explorer and drop it straight onto either list. The other way is the <strong>Add&hellip;</strong> button, which opens a file picker and takes several files at once. <strong>Remove</strong> deletes the row and also clears that program from every screen list; to change a row&rsquo;s file, remove it and add the new one.</p>
+    <h2>Menambahkan program</h2>
+    <p>Ada dua cara: seret file dari Explorer langsung ke salah satu daftar, atau klik tombol <strong>Add&hellip;</strong> yang membuka pemilih file dan bisa menerima beberapa file sekaligus. <strong>Remove</strong> menghapus baris tersebut sekaligus membersihkan program itu dari semua daftar layar. Untuk mengganti file pada sebuah baris, hapus lalu tambahkan yang baru.</p>
     <div class="shots">
-      <figure><img src="screenshot-programs-annotated.png" width="517" height="785" alt="Keep Apps Running tab with the Add button and the drop area marked" loading="lazy" decoding="async"><figcaption>Keep Apps Running &mdash; the apps to keep running.</figcaption></figure>
-      <figure><img src="screenshot-position-annotated.png" width="517" height="785" alt="Arrange Windows tab with the same Add button and drop area marked" loading="lazy" decoding="async"><figcaption>Arrange Windows &mdash; the same buttons and the same drop handling.</figcaption></figure>
+      <figure><img src="screenshot-programs-annotated.png" width="517" height="785" alt="Tab Keep Apps Running dengan tombol Add dan area drop yang ditandai" loading="lazy" decoding="async"><figcaption>Keep Apps Running &mdash; aplikasi yang dijaga tetap berjalan.</figcaption></figure>
+      <figure><img src="screenshot-position-annotated.png" width="517" height="785" alt="Tab Arrange Windows dengan tombol Add dan area drop yang sama, ditandai" loading="lazy" decoding="async"><figcaption>Arrange Windows &mdash; tombol yang sama dan penanganan drop yang sama.</figcaption></figure>
     </div>
 
-    <h3>Files it accepts</h3>
+    <h3>Jenis file yang diterima</h3>
     <table class="files">
-      <thead><tr><th>File</th><th>What it is</th></tr></thead>
+      <thead><tr><th>Berkas</th><th>Keterangan</th></tr></thead>
       <tbody>
-        <tr><td><code>.lnk</code></td><td>Any shortcut: on the desktop, in the Start menu, or a saved taskbar shortcut. ClickOnce shortcuts are fine here too.</td></tr>
-        <tr><td><code>.exe</code></td><td>The program itself, for anything that comes as a single executable.</td></tr>
-        <tr><td><code>.rdp</code></td><td>A saved Remote Desktop connection &mdash; the file you normally double-click to open an RDP session.</td></tr>
-        <tr><td><code>.vnc</code></td><td>A saved VNC connection. It opens through whichever VNC viewer Windows has installed (TightVNC, UltraVNC, RealVNC, and so on).</td></tr>
-        <tr><td><code>.appref-ms</code></td><td>A ClickOnce application &mdash; the &ldquo;Application Reference&rdquo; entry a ClickOnce app puts in the Start menu.</td></tr>
+        <tr><td><code>.lnk</code></td><td>Shortcut apa pun: di desktop, Start menu, atau shortcut taskbar yang tersimpan. Shortcut ClickOnce juga bisa di sini.</td></tr>
+        <tr><td><code>.exe</code></td><td>Programnya sendiri, untuk aplikasi yang berupa satu file executable.</td></tr>
+        <tr><td><code>.rdp</code></td><td>Koneksi Remote Desktop tersimpan, file yang biasa diklik dua kali untuk membuka sesi RDP.</td></tr>
+        <tr><td><code>.vnc</code></td><td>Koneksi VNC tersimpan. Dibuka lewat viewer VNC yang terpasang di Windows (TightVNC, UltraVNC, RealVNC, dan sejenisnya).</td></tr>
+        <tr><td><code>.appref-ms</code></td><td>Aplikasi ClickOnce, yaitu entri &ldquo;Application Reference&rdquo; yang dibuat aplikasi ClickOnce di Start menu.</td></tr>
       </tbody>
     </table>
-    <p class="fine">Dropping the same file twice does nothing; duplicates are ignored. Two shortcuts to the same program with different arguments stay separate rows, so two VNC hosts or two SCADA views each get their own position. TileKeeper refuses to add itself.</p>
+    <p class="fine">Menyeret file yang sama dua kali tidak berpengaruh; duplikat diabaikan. Dua shortcut ke program yang sama dengan argumen berbeda tetap menjadi dua baris terpisah, jadi dua host VNC atau dua tampilan SCADA masing-masing punya posisi sendiri. TileKeeper menolak menambahkan dirinya sendiri.</p>
   </section>
 
   <section>
-    <h2>Example layouts<span class="tag">mock-up</span></h2>
-    <p>What a monitoring wall looks like with different numbers of apps: a production counter, SCADA, quality charts, server and network monitors, CCTV, alarm lists. Any mix works.</p>
+    <h2>Contoh tata letak<span class="tag">mock-up</span></h2>
+    <p>Gambaran tampilan dinding monitoring dengan jumlah aplikasi berbeda: production counter, SCADA, grafik kualitas, pemantau server dan jaringan, CCTV, serta daftar alarm. Kombinasi apa pun bisa dipakai.</p>
     <div class="notice">
-      <strong>These are design mock-ups, not real screens.</strong> Every number, line name, alarm, and tile layout here is invented for illustration; none of it is real production output. Any resemblance to an actual plant, line, or system is coincidental. Screenshots from real use cannot be published because they contain sensitive and confidential company data.
+      <strong>Ini adalah mock-up desain, bukan tangkapan layar asli.</strong> Semua angka, nama line, alarm, dan tata letak petak di sini dibuat-buat untuk ilustrasi; tidak ada yang berasal dari keluaran produksi nyata. Kemiripan dengan pabrik, line, atau sistem tertentu hanyalah kebetulan. Tangkapan layar dari penggunaan asli tidak bisa dipublikasikan karena memuat data perusahaan yang sensitif dan rahasia.
     </div>
     <div class="mocks">
-      <figure><img src="mock-2-apps.png" width="1250" height="812" alt="Mockup: two apps side by side" loading="lazy" decoding="async"><figcaption>Two apps, side by side.</figcaption></figure>
-      <figure><img src="mock-4-apps.png" width="1250" height="812" alt="Mockup: four apps in a 2 by 2 grid" loading="lazy" decoding="async"><figcaption>Four apps, 2&times;2.</figcaption></figure>
-      <figure><img src="mock-6-apps.png" width="1250" height="812" alt="Mockup: six apps in a 3 by 2 grid" loading="lazy" decoding="async"><figcaption>Six apps, 3&times;2.</figcaption></figure>
-      <figure><img src="mock-9-apps.png" width="1250" height="812" alt="Mockup: nine apps in a 3 by 3 grid" loading="lazy" decoding="async"><figcaption>Nine apps, 3&times;3 &mdash; the maximum per screen.</figcaption></figure>
+      <figure><img src="mock-2-apps.png" width="1250" height="812" alt="Mock-up: dua aplikasi berdampingan" loading="lazy" decoding="async"><figcaption>Dua aplikasi, berdampingan.</figcaption></figure>
+      <figure><img src="mock-4-apps.png" width="1250" height="812" alt="Mock-up: empat aplikasi dalam grid 2 kali 2" loading="lazy" decoding="async"><figcaption>Empat aplikasi, 2&times;2.</figcaption></figure>
+      <figure><img src="mock-6-apps.png" width="1250" height="812" alt="Mock-up: enam aplikasi dalam grid 3 kali 2" loading="lazy" decoding="async"><figcaption>Enam aplikasi, 3&times;2.</figcaption></figure>
+      <figure><img src="mock-9-apps.png" width="1250" height="812" alt="Mock-up: sembilan aplikasi dalam grid 3 kali 3" loading="lazy" decoding="async"><figcaption>Sembilan aplikasi, 3&times;3 (maksimal per layar).</figcaption></figure>
     </div>
   </section>
 
   <section>
-    <h2>What it does</h2>
+    <h2>Yang dilakukan TileKeeper</h2>
     <ul>
-      <li>Relaunches configured programs when they exit.</li>
-      <li>Moves matching windows to the assigned monitor and 3×3 grid cell.</li>
-      <li>Pins apps to fixed cells or fills the remaining space automatically.</li>
-      <li>Per-app Enable switches, independent for relaunching and window arranging.</li>
-      <li>Optional borderless mode and display-resolution hold.</li>
-      <li>A read-only update check that opens the GitHub release page.</li>
-      <li>Optional Process Protection against Task Manager End Task for standard users (restart required to apply).</li>
+      <li>Menjalankan ulang program yang sudah diatur saat program itu keluar.</li>
+      <li>Memindahkan jendela yang cocok ke monitor dan petak grid 3×3 yang ditentukan.</li>
+      <li>Memasang aplikasi ke petak tetap atau mengisi sisa ruang secara otomatis.</li>
+      <li>Sakelar Enable per aplikasi, terpisah untuk menjalankan ulang dan menata jendela.</li>
+      <li>Mode borderless dan tahan resolusi layar sebagai opsi.</li>
+      <li>Cek pembaruan read-only yang membuka halaman rilis GitHub.</li>
+      <li>Process Protection opsional agar akun user biasa tidak bisa mengakhiri TileKeeper lewat Task Manager (perlu restart untuk menerapkan).</li>
     </ul>
   </section>
 
   <section>
-    <h2>Documentation</h2>
-    <p><a href="https://github.com/asqal90/TileKeeper/blob/main/docs/USER_GUIDE.md">User guide</a> · <a href="https://github.com/asqal90/TileKeeper">Source code</a></p>
+    <h2>Dokumentasi</h2>
+    <p><a href="https://github.com/asqal90/TileKeeper/blob/main/docs/USER_GUIDE.md">Panduan pengguna (bahasa Inggris)</a> · <a href="https://github.com/asqal90/TileKeeper">Kode sumber</a></p>
   </section>
 
-  <footer>Builds are unsigned. Windows SmartScreen may show a warning. More projects: <a href="https://asqal90.github.io/">ASQAL90</a> · <a href="https://asqal90.github.io/Pungkas/">Pungkas</a> · <a href="https://asqal90.github.io/PrayerAutomation/">Ayo Jama'ah!</a>.</footer>
+  <footer>Rilisnya belum ditandatangani, jadi Windows SmartScreen mungkin menampilkan peringatan saat pertama kali dijalankan. Proyek lain: <a href="https://asqal90.github.io/">ASQAL90</a> · <a href="https://asqal90.github.io/Pungkas/">Pungkas</a> · <a href="https://asqal90.github.io/PrayerAutomation/">Ayo Jama'ah!</a>.</footer>
 </main>
 </body>
 </html>
