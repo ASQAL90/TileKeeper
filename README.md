@@ -1,5 +1,7 @@
 # TileKeeper
 
+**Bahasa Indonesia** · [English](README.en.md)
+
 [![Rilis terbaru](https://img.shields.io/github/v/release/asqal90/TileKeeper?label=rilis%20terbaru)](https://github.com/asqal90/TileKeeper/releases/latest)
 [![Unduh](https://img.shields.io/badge/unduh-Windows-0078D6?logo=windows&logoColor=white)](https://github.com/asqal90/TileKeeper/releases)
 [![Unduhan rilis](https://img.shields.io/github/downloads/asqal90/TileKeeper/latest/total?label=unduhan%20rilis%20terbaru&logo=github)](https://github.com/asqal90/TileKeeper/releases)
