@@ -107,7 +107,7 @@ connected screen automatically unchecks the stale copy on the disconnected scree
   order**), not the list order: the first program you check takes cell 1, the next cell 2, and so
   on.
 - **Rows** / **Cols** — grid shape for that screen (`0` = automatic).
-- **AutoFit** — resize windows to fill their tile; unchecked just moves them without resizing.
+- **AutoFit** — resize windows to fill their grid tile; unchecked makes each program fill the whole working area of its monitor.
 - **Borderless** — checked (default) runs that screen's windows without a title bar or border,
   edge-to-edge across their tiles. Unchecking switches that screen to **border mode** (below).
 
