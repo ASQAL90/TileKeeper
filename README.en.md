@@ -21,7 +21,7 @@ The screen mapping concept is to split a monitor into cells, then work out the c
 
 Simple enough, but very useful for my daily work.
 
-It also remembers which monitor and column every window belongs in. Up to 9 cells (3×3) per screen and up to 4 screens — though I have not tried more than 2 screens myself because I don't have the monitors, haha.
+It also remembers which monitor and column every window belongs in. Up to 9 cells (3×3) per screen and up to 4 screens. The 3- and 4-screen configurations have been tested with a virtual display driver simulating up to four physical monitors at once.
 
 ## How it works
 

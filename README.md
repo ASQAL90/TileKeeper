@@ -21,7 +21,7 @@ Konsep pemetaan layarnya yaitu membagi layar menjadi beberapa cell. Dari situ di
 
 Cukup sederhana, tapi bermanfaat banget untuk pekerjaan saya sehari-hari.
 
-Dia juga ingat di monitor dan kolom mana setiap jendela harus ditempatkan. Maksimal 9 cell (3x3) per layar, maksimal 4 layar — meskipun saya belum pernah coba di atas 2 layar, karena ga punya monitornya hehehe.
+Dia juga ingat di monitor dan kolom mana setiap jendela harus ditempatkan. Maksimal 9 cell (3×3) per layar dan maksimal 4 layar. Konfigurasi 3 dan 4 layar sudah diuji memakai virtual display driver untuk mensimulasikan hingga 4 monitor fisik sekaligus.
 
 ## Cara kerjanya
 
