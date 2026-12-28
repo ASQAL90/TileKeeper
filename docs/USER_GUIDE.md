@@ -92,7 +92,7 @@ four screen lists below.
 
 ### Assigning screens
 
-Four boxes, **Screen 1**–**Screen 4**, one per physical monitor. When a screen's monitor isn't
+Four boxes, **Screen 1**–**Screen 4**, one per monitor (up to four; the 3- and 4-screen configurations were tested with a virtual display driver simulating four physical monitors). When a screen's monitor isn't
 currently connected, its caption changes to **(not connected)** and its **Rows**/**Cols**/
 **AutoFit**/**Borderless** controls and +/- steppers gray out live (those are meaningless without
 an active monitor). The program checklist and grid preview stay usable so you can **uncheck** a
