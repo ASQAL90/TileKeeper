@@ -1,5 +1,10 @@
 # Riwayat perubahan
 
+## v1.2.5
+- Materi presentasi internal dan panduan HTML duplikat dihapus dari repositori serta arsip source.
+- Teks kredit di jendela About dirapikan; identitas pembuat, kontak, dan lisensi tetap ada.
+- Versi aplikasi dinaikkan ke 1.2.5.0; perilaku penataan jendela dan format config tetap sama dengan 1.2.4.
+
 ## v1.2.4
 - Ukuran jendela sekarang ikut diperiksa saat menentukan apakah jendela sudah berada di sel yang benar. Pemeriksaan lama hanya membandingkan titik tengah, jadi jendela full-screen di kolom tengah dianggap sudah pas di sel tengah dan tidak pernah dikecilkan ke petaknya setelah AutoFit diubah atau setelah restart. Saat AutoFit dimatikan, jendela juga sekarang selalu memenuhi area kerja monitor.
 - Pengaturan `Match largest` sekarang diambil dari baris yang cocok dengan argumen proses. Dua entri exe yang sama dengan argumen berbeda memakai pengaturan `Match largest` masing-masing.

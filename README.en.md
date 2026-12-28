@@ -92,14 +92,13 @@ Every image in this section is a **design mock-up, not a real screenshot and not
 
 ## Download
 
-### v1.2.4 (latest)
+### v1.2.5 (latest)
 
-Fixes in this release:
+Cleanup in this release:
 
-- **More consistent AutoFit**: the check now includes window size when deciding whether a window is already in the right tile. A full-screen window in the middle column no longer stays full-screen after AutoFit changes or after the app restarts. With AutoFit off, windows fill the monitor working area.
-- **Per-entry `Match largest`**: two shortcuts to the same exe with different arguments now use the `Match largest` setting from their own row.
-- **Border mode and maximized windows**: a maximized window is restored to its normal state before it is placed into its tile.
-- Site and README screenshots now show version 1.2.4.
+- **Cleaner repository and source archives**: internal presentation material and a duplicate HTML guide were removed; release source zips no longer carry internal documents.
+- **Trimmed About credits**: the author identity, contact details, and license remain.
+- Window arrangement behavior and config format remain the same as v1.2.4.
 
 ### v1.2.3
 
@@ -136,7 +135,7 @@ Fixes in this release:
 - Fixed `NullReferenceException` when the **Enable** checkbox in **Arrange Windows** was checked/unchecked. Rows being added/removed are no longer read while the live snapshot is refreshed.
 - Removed the path that could make the app open replacement processes repeatedly; only one instance is allowed now and `app.config` repair runs in that same process.
 
-Releases `v1.2.0` and `v1.2.1` remain available as history, but the `v1.2.4` package is the recommended one.
+Releases `v1.2.0` and `v1.2.1` remain available as history, but the `v1.2.5` package is the recommended one.
 
 ### v1.2.0
 
