@@ -54,16 +54,16 @@ Two VNC sessions to the same server? Create two shortcuts with different argumen
 
 |  |  |
 |---|---|
-| ![Keep Apps Running tab](site/screenshot-programs.png) | ![Arrange Windows tab](site/screenshot-position.png) |
+| ![Keep Apps Running tab](https://asqal90.github.io/TileKeeper/screenshot-programs.png) | ![Arrange Windows tab](https://asqal90.github.io/TileKeeper/screenshot-position.png) |
 | Keep Apps Running — app list, **Enabled** checkbox, Program and Path columns | Arrange Windows — screens 1–4, 3×3 cells, AutoFit, Borderless |
-| ![Display & Settings tab](site/screenshot-system.png) | ![Tray menu](site/screenshot-tray-menu.png) |
+| ![Display & Settings tab](https://asqal90.github.io/TileKeeper/screenshot-system.png) | ![Tray menu](https://asqal90.github.io/TileKeeper/screenshot-tray-menu.png) |
 | Display & Settings — display resolution hold and update check | Tray menu — Show, About, Exit |
 
 ## Adding programs
 
 There are two ways: drag a file from Explorer straight onto either list (**Keep Apps Running** or **Arrange Windows**), or click **Add…** and pick the files — several at once is fine. **Remove** deletes the row and also clears that program from every screen list. To change the file on a row, remove it and add the new one. Adding an entry in **Keep Apps Running** also adds the same row to **Arrange Windows**; after that, Enable and Remove work independently in each list.
 
-![Add button and drop area](site/screenshot-programs-annotated.png)
+![Add button and drop area](https://asqal90.github.io/TileKeeper/screenshot-programs-annotated.png)
 
 | File | Description |
 |---|---|
@@ -85,9 +85,9 @@ Every image in this section is a **design mock-up, not a real screenshot and not
 
 |  |  |
 |---|---|
-| ![SCADA borderless and PIB Monitoring with a title bar and border](site/mock-2-apps.png) | ![Mixed Borderless on/off and AutoFit on/off across four monitors](site/mock-4-apps.png) |
+| ![SCADA borderless and PIB Monitoring with a title bar and border](https://asqal90.github.io/TileKeeper/mock-2-apps.png) | ![Mixed Borderless on/off and AutoFit on/off across four monitors](https://asqal90.github.io/TileKeeper/mock-4-apps.png) |
 | AutoFit on: SCADA borderless, PIB border mode (title bar + thin border) | Four monitors: SCADA borderless, PIB border mode, Performance + Quality with title bars, Lot Tracking full-area with AutoFit off |
-| ![Three monitors showing borderless, border mode, and AutoFit off](site/mock-6-apps.png) | ![Four monitors alternating borderless and border mode](site/mock-9-apps.png) |
+| ![Three monitors showing borderless, border mode, and AutoFit off](https://asqal90.github.io/TileKeeper/mock-6-apps.png) | ![Four monitors alternating borderless and border mode](https://asqal90.github.io/TileKeeper/mock-9-apps.png) |
 | Three monitors: control borderless, production border mode, traceability full-area without a title bar (AutoFit off) | Four monitors, nine apps: borderless and border mode alternate, AutoFit on |
 
 ## Download

@@ -41,15 +41,6 @@ namespace TileKeeper
             AddRow(credits, 2, "Email", CreateLink("lnkEmail", "madinalani@gmail.com", "mailto:madinalani@gmail.com"));
             AddRow(credits, 3, "LinkedIn", CreateLink("lnkLinkedIn", "https://linkedin.com/in/madinalani", "https://linkedin.com/in/madinalani"));
             AddRow(credits, 4, "GitHub", CreateLink("lnkGitHub", "github.com/ASQAL90", "https://github.com/ASQAL90"));
-            AddRow(credits, 5, "Co-author", CreateLabel("lblCoAuthor", ""));
-
-            var thanksTitle = CreateLabel("lblThanksTitle", "Ucapan terima kasih");
-            thanksTitle.Margin = new Padding(0, 12, 0, 8);
-            credits.Controls.Add(thanksTitle, 0, 6);
-            credits.SetColumnSpan(thanksTitle, 2);
-            var thanks = CreateLabel("lblThanks", "Terima kasih.");
-            credits.Controls.Add(thanks, 0, 7);
-            credits.SetColumnSpan(thanks, 2);
             content.Controls.Add(credits);
 
             var buttons = new FlowLayoutPanel

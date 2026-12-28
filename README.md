@@ -54,16 +54,16 @@ Dua sesi VNC ke server yang sama? Buat dua shortcut dengan argumen berbeda, tamb
 
 |  |  |
 |---|---|
-| ![Keep Apps Running tab](site/screenshot-programs.png) | ![Arrange Windows tab](site/screenshot-position.png) |
+| ![Keep Apps Running tab](https://asqal90.github.io/TileKeeper/screenshot-programs.png) | ![Arrange Windows tab](https://asqal90.github.io/TileKeeper/screenshot-position.png) |
 | Keep Apps Running — daftar aplikasi, checkbox **Enabled**, kolom Program dan Path | Arrange Windows — layar 1–4, cell 3×3, AutoFit, Borderless |
-| ![Display & Settings tab](site/screenshot-system.png) | ![Tray menu](site/screenshot-tray-menu.png) |
+| ![Display & Settings tab](https://asqal90.github.io/TileKeeper/screenshot-system.png) | ![Tray menu](https://asqal90.github.io/TileKeeper/screenshot-tray-menu.png) |
 | Display & Settings — display resolution hold dan update check | Tray menu — Show, About, Exit |
 
 ## Menambah program
 
 Ada dua cara: seret file dari Explorer langsung ke daftar (tab **Keep Apps Running** atau **Arrange Windows**), atau klik **Add…** lalu pilih filenya — bisa beberapa sekaligus. **Remove** menghapus baris dan sekaligus membersihkan program itu dari daftar screen. Untuk mengganti file pada sebuah baris, hapus lalu tambahkan yang baru. Menambahkan di **Keep Apps Running** juga menambah baris yang sama di **Arrange Windows**; setelah itu Enable dan Remove di kedua daftar berjalan sendiri-sendiri.
 
-![Tombol Add dan area drop](site/screenshot-programs-annotated.png)
+![Tombol Add dan area drop](https://asqal90.github.io/TileKeeper/screenshot-programs-annotated.png)
 
 | Berkas | Keterangan |
 |---|---|
@@ -85,9 +85,9 @@ Semua gambar di bagian ini adalah **mock desain, bukan tangkapan layar asli dan 
 
 |  |  |
 |---|---|
-| ![SCADA borderless dan PIB Monitoring dengan title bar serta border](site/mock-2-apps.png) | ![Kombinasi Borderless on/off dan AutoFit on/off di empat monitor](site/mock-4-apps.png) |
+| ![SCADA borderless dan PIB Monitoring dengan title bar serta border](https://asqal90.github.io/TileKeeper/mock-2-apps.png) | ![Kombinasi Borderless on/off dan AutoFit on/off di empat monitor](https://asqal90.github.io/TileKeeper/mock-4-apps.png) |
 | AutoFit aktif: SCADA borderless, PIB border mode (title bar + border tipis) | Empat monitor: SCADA borderless, PIB border mode, Performance + Quality bertitle bar, Lot Tracking full-area saat AutoFit mati |
-| ![Tiga monitor dengan borderless, border mode, dan AutoFit mati](site/mock-6-apps.png) | ![Empat monitor dengan borderless dan border mode bergantian](site/mock-9-apps.png) |
+| ![Tiga monitor dengan borderless, border mode, dan AutoFit mati](https://asqal90.github.io/TileKeeper/mock-6-apps.png) | ![Empat monitor dengan borderless dan border mode bergantian](https://asqal90.github.io/TileKeeper/mock-9-apps.png) |
 | Tiga monitor: control borderless, production border mode, traceability full-area tanpa title bar (AutoFit mati) | Empat monitor, sembilan aplikasi: borderless dan border mode bergantian, AutoFit aktif |
 
 ## Unduh

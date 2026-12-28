@@ -1,8 +1,7 @@
 ﻿# TileKeeper — User Guide (no-password build)
 
-A plain-text companion to `user-guide_nopw.html` in this folder. This guide describes the
-**TileKeeper** variant: no exit password (Exit quits immediately) and no NQVM service monitor.
-For the full-featured build, see `USER_GUIDE.md`.
+This guide describes the **TileKeeper** variant: no exit password (Exit quits immediately)
+and no NQVM service monitor.
 
 ## What this program does
 

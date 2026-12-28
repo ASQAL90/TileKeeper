@@ -25,3 +25,8 @@
 
 # Berkas sumber .NET (cs/csproj/sln/resx) sengaja LF:
 # aman untuk MSBuild/VS 2022 dan menghindari noise CRLF saat checkout di Linux/Termux.
+
+# File non-source tidak ikut arsip source zip/tarball GitHub.
+/.github/ export-ignore
+/site/    export-ignore
+/docs/    export-ignore
