@@ -125,6 +125,14 @@
   .share-btn.native .ico { background:var(--accent, var(--btn)); color:var(--btn-fg); }
   @media (max-width: 640px) { .share-btn .share-name { display:none; } .share-btn { padding:5px; } }
   @media (prefers-reduced-motion: reduce) { .share-btn { transition:none; } }
+  /* portal home button */
+  .portal-home { display:inline-flex; align-items:center; gap:6px; padding:4px 10px 4px 8px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--muted); font-size:.8rem; font-weight:700; letter-spacing:.02em; line-height:1.2; text-decoration:none; }
+  .portal-home:hover { background:var(--hover); border-color:var(--border-strong); color:var(--fg); }
+  .portal-home:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  .portal-home svg { width:14px; height:14px; fill:currentColor; display:block; flex:none; }
+  .topbar { justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  header .portal-home { position:absolute; top:0; left:0; }
+  @media (max-width:560px) { header .portal-home { position:static; margin:0 auto 10px; } }
 </style>
 <script type="application/ld+json">
 {
@@ -172,6 +180,7 @@
 <body>
 <main class="wrap">
   <div class="topbar">
+    <a class="portal-home" href="https://asqal90.github.io/" aria-label="Kembali ke halaman utama ASQAL90" title="Kembali ke halaman utama ASQAL90"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>ASQAL90</span></a>
     <nav class="lang-switch" aria-label="Pilih bahasa">
       <a href="./" hreflang="id" lang="id" class="active" aria-current="page">ID</a>
       <a href="en/" hreflang="en" lang="en">EN</a>
