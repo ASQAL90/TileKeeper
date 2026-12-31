@@ -165,12 +165,12 @@
   .page-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; user-select: none; overflow: hidden; }
   .wrap { position: relative; z-index: 1; }
   @media print { .page-bg { display: none; } }
-  .page-bg.tilekeeper { opacity: .26; --tk-tile-dark: #64748b; --tk-tile-light: #cbd5e1; }
+  .page-bg.tilekeeper { opacity: .28; --tk-tile-dark: #64748b; --tk-tile-light: #ffffff; --tk-tile-outline: #0b1220; }
   .page-bg.tilekeeper .tk-a { fill: var(--tk-tile-dark); }
-  .page-bg.tilekeeper .tk-b { fill: none; stroke: var(--tk-tile-light); stroke-width: 7; }
-  @media (prefers-color-scheme: light) { .page-bg.tilekeeper { opacity: .22; --tk-tile-dark: #374151; --tk-tile-light: #6b7280; } }
-  :root[data-theme="dark"] .page-bg.tilekeeper { opacity: .26; --tk-tile-dark: #64748b; --tk-tile-light: #cbd5e1; }
-  :root[data-theme="light"] .page-bg.tilekeeper { opacity: .22; --tk-tile-dark: #374151; --tk-tile-light: #6b7280; }
+  .page-bg.tilekeeper .tk-b { fill: var(--tk-tile-light); stroke: var(--tk-tile-outline); stroke-width: 7; }
+  @media (prefers-color-scheme: light) { .page-bg.tilekeeper { --tk-tile-dark: #6b7280; --tk-tile-light: #ffffff; --tk-tile-outline: #111827; } }
+  :root[data-theme="dark"] .page-bg.tilekeeper { --tk-tile-dark: #64748b; --tk-tile-light: #ffffff; --tk-tile-outline: #0b1220; }
+  :root[data-theme="light"] .page-bg.tilekeeper { --tk-tile-dark: #6b7280; --tk-tile-light: #ffffff; --tk-tile-outline: #111827; }
 </style>
 <script type="application/ld+json">
 {
