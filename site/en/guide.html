@@ -154,6 +154,17 @@
   @media (max-width:560px) { header .top-actions { position:static; justify-content:center; margin:0 auto 14px; } }
   @media (prefers-reduced-motion: reduce) { .theme-toggle { transition:none; } }
 
+  /* page background silhouettes */
+  .page-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; user-select: none; overflow: hidden; }
+  .wrap { position: relative; z-index: 1; }
+  @media print { .page-bg { display: none; } }
+  .page-bg.tilekeeper { opacity: .24; --tk-tile-dark: #64748b; --tk-tile-light: #cbd5e1; }
+  .page-bg.tilekeeper .tk-a { fill: var(--tk-tile-dark); }
+  .page-bg.tilekeeper .tk-b { fill: var(--tk-tile-light); }
+  @media (prefers-color-scheme: light) { .page-bg.tilekeeper { opacity: .20; --tk-tile-dark: #374151; --tk-tile-light: #9ca3af; } }
+  :root[data-theme="dark"] .page-bg.tilekeeper { opacity: .24; --tk-tile-dark: #64748b; --tk-tile-light: #cbd5e1; }
+  :root[data-theme="light"] .page-bg.tilekeeper { opacity: .20; --tk-tile-dark: #374151; --tk-tile-light: #9ca3af; }
+
   .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
   .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--card); font-size: .8rem; font-weight: 700; letter-spacing: .03em; }
   .lang-switch a { display: inline-block; padding: 3px 10px; border-radius: 999px; text-decoration: none; color: var(--muted); }
@@ -192,6 +203,27 @@
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
 <body class="guide">
+<svg class="page-bg tilekeeper" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs><g id="tk-tile"><rect class="tk-a" x="4" y="4" width="42" height="42" rx="12"/><rect class="tk-b" x="54" y="4" width="42" height="42" rx="12"/><rect class="tk-b" x="4" y="54" width="42" height="42" rx="12"/><rect class="tk-b" x="54" y="54" width="42" height="42" rx="12"/></g></defs>
+  <use href="#tk-tile" transform="translate(170 200) rotate(-18) scale(2.6) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(1420 170) rotate(14) scale(2.3) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(330 860) rotate(10) scale(2.3) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(1310 820) rotate(-22) scale(2.6) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(470 110) rotate(28) scale(1.3) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(1130 90) rotate(-14) scale(1.2) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(110 520) rotate(22) scale(1.5) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(1500 450) rotate(-8) scale(1.4) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(760 920) rotate(16) scale(1.2) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(950 140) rotate(-24) scale(1.1) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(70 900) rotate(-30) scale(1.1) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(1540 910) rotate(22) scale(1.4) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(620 170) rotate(40) scale(0.7) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(1010 230) rotate(-35) scale(0.66) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(220 690) rotate(-14) scale(0.74) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(1380 620) rotate(32) scale(0.78) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(540 780) rotate(-24) scale(0.68) translate(-50 -50)"/>
+  <use href="#tk-tile" transform="translate(1060 860) rotate(18) scale(0.72) translate(-50 -50)"/>
+</svg>
 <main class="wrap">
   <div class="topbar">
     <a class="portal-home" href="https://asqal90.github.io/en/" aria-label="Back to the ASQAL90 home page" title="Back to the ASQAL90 home page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>ASQAL90</span></a>
