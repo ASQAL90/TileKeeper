@@ -3,7 +3,7 @@
 [Bahasa Indonesia](README.md) · **English**
 
 [![Latest release](https://img.shields.io/github/v/release/asqal90/TileKeeper?label=latest%20release)](https://github.com/asqal90/TileKeeper/releases/latest)
-[![Download](https://img.shields.io/badge/download-Windows-0078D6?logo=windows&logoColor=white)](https://github.com/asqal90/TileKeeper/releases)
+[![Download](https://img.shields.io/badge/download-Windows-0078D6?logo=windows&logoColor=white)](https://asqal90.github.io/TileKeeper/en/#pasang)
 [![App package downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ASQAL90/TileKeeper/badges/app-downloads-en.json&cacheSeconds=3600)](https://github.com/asqal90/TileKeeper/releases)
 [![Website](https://img.shields.io/badge/website-asqal90.github.io%2FTileKeeper-2ea44f)](https://asqal90.github.io/TileKeeper/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -164,7 +164,7 @@ Main changes in v1.2.0:
 
 Previous release: [v1.0.0](https://github.com/ASQAL90/TileKeeper/releases/tag/v1.0.0).
 
-Requires .NET Framework 4.8. Builds are unsigned, so SmartScreen may warn on first run: choose **More info**, then **Run anyway** (on Indonesian Windows: **Info selengkapnya**, then **Jalankan saja**). There is no installer; extract the ZIP to its own folder and run `TileKeeper.exe`. Full steps are in the [install section of the site](https://asqal90.github.io/TileKeeper/en/#pasang).
+Requires .NET Framework 4.8. Builds are unsigned, so SmartScreen may warn on first run: choose **More info**, then **Run anyway** (on Indonesian Windows: **Info selengkapnya**, then **Jalankan saja**). There is no installer; extract the ZIP to its own folder and run `TileKeeper.exe`. Full steps are in the [install section of the site](https://asqal90.github.io/TileKeeper/en/#pasang). If something goes wrong, see the [TileKeeper troubleshooting guide](https://asqal90.github.io/TileKeeper/en/guide.html).
 
 ## License
 

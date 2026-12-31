@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panduan kendala — TileKeeper</title>
+<meta name="description" content="Perbaiki masalah umum TileKeeper: peringatan SmartScreen, .NET Framework 4.8, ikon tray tersembunyi, program tidak dijalankan ulang, jendela tidak kembali ke petak, monitor 3/4 abu-abu, dan config rusak.">
+<meta name="author" content="ASQAL90">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f0f0f0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
+<link rel="canonical" href="https://asqal90.github.io/TileKeeper/panduan.html">
+<link rel="alternate" hreflang="id" href="https://asqal90.github.io/TileKeeper/panduan.html">
+<link rel="alternate" hreflang="en" href="https://asqal90.github.io/TileKeeper/en/guide.html">
+<link rel="alternate" hreflang="x-default" href="https://asqal90.github.io/TileKeeper/panduan.html">
+<link rel="icon" type="image/png" href="icon-256.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Panduan kendala — TileKeeper">
+<meta property="og:description" content="Perbaiki masalah umum TileKeeper: peringatan SmartScreen, .NET Framework 4.8, ikon tray tersembunyi, program tidak dijalankan ulang, jendela tidak kembali ke petak, monitor 3/4 abu-abu, dan config rusak.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://asqal90.github.io/TileKeeper/panduan.html">
+<meta property="og:site_name" content="ASQAL90">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://asqal90.github.io/TileKeeper/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Panduan kendala — TileKeeper">
+<meta name="twitter:description" content="Perbaiki masalah umum TileKeeper: peringatan SmartScreen, .NET Framework 4.8, ikon tray tersembunyi, program tidak dijalankan ulang, jendela tidak kembali ke petak, monitor 3/4 abu-abu, dan config rusak.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg:#0f172a; --card:#111c33; --fg:#e8eefc; --muted:#9fb0cd;
+    --border:#1f2f4d; --border-strong:#3b4f73;
+    --accent:#4fa8ff; --link:#4fa8ff; --btn:#4fa8ff; --btn-fg:#0f172a;
+    --amber:#ffb84d; --amber-fg:#1a1a1a; --red:#ff7a7a;
+    --hover:rgba(232,238,252,.08); --focus:#4fa8ff;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg:#f0f0f0; --card:#ffffff; --fg:#1a1a1a; --muted:#5a5a5a;
+      --border:#c8c8c8; --border-strong:#8a8a8a;
+      --accent:#0057b8; --link:#0057b8; --btn:#0057b8; --btn-fg:#ffffff;
+      --amber:#e68a00; --amber-fg:#1a1a1a; --red:#b50000;
+      --hover:rgba(26,26,26,.06); --focus:#0057b8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; border-top: 4px solid var(--accent); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 44px 20px 64px; }
+  .topbar { display:flex; justify-content:flex-end; margin-bottom: 6px; }
+  .lang-switch { display:inline-flex; align-items:center; gap:2px; padding:3px; border:1px solid var(--border-strong); border-radius:999px; font-size:.8rem; font-weight:700; letter-spacing:.03em; }
+  .lang-switch a { display:inline-block; padding:3px 10px; border-radius:999px; text-decoration:none; color:var(--muted); }
+  .lang-switch a:hover { background:var(--hover); color:var(--fg); }
+  .lang-switch .active { background:var(--btn); color:var(--btn-fg); }
+  header { text-align: center; }
+  h1 { font-size: 2.4rem; margin: 0 0 8px; letter-spacing: -.02em; }
+  .tagline { color: var(--muted); font-size: 1.1rem; margin: 0 auto 28px; max-width: 640px; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 3px; text-decoration: none; font-weight: 600; border: 1px solid var(--border); color: var(--fg); background: var(--card); transition: background-color .12s ease, border-color .12s ease; }
+  .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+  .btn.primary { background: var(--btn); border-color: var(--btn); color: var(--btn-fg); }
+  .btn.primary:hover { opacity: .9; }
+  .btn.amber { background: var(--amber); border-color: var(--amber); color: var(--amber-fg); }
+  .btn.amber:hover { opacity: .9; }
+  .meta { margin-top: 14px; color: var(--muted); font-size: .9rem; }
+  img.shot { display: block; width: 100%; height: auto; max-width: 820px; margin: 40px auto 0; border-radius: 6px; border: 1px solid var(--border); }
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 22px; }
+  @media (max-width: 700px) { .shots { grid-template-columns: 1fr; } }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border); display: block; }
+  .shots figcaption { margin-top: 6px; color: var(--muted); font-size: .88rem; }
+  table.files { width: 100%; border-collapse: collapse; font-size: .93rem; margin-top: 8px; }
+  table.files th, table.files td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.files th { color: var(--muted); font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; }
+  table.files code { background: rgba(127,127,127,.14); padding: 1px 6px; border-radius: 4px; font-size: .92em; }
+  h3 { font-size: 1.02rem; margin: 28px 0 4px; }
+  p.fine { color: var(--muted); font-size: .9rem; }
+  .mocks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 22px; }
+  @media (max-width: 760px) { .mocks { grid-template-columns: 1fr; } }
+  .mocks figure { margin: 0; }
+  .mocks img { width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: 6px; }
+  .mocks figcaption { margin-top: 4px; color: var(--muted); font-size: .88rem; text-align: center; }
+  .notice { margin: 0 0 18px; padding: 12px 16px; border: 1px solid var(--border); border-left: 3px solid var(--amber); border-radius: 6px; background: var(--card); color: var(--muted); font-size: .9rem; }
+  .notice strong { color: var(--fg); }
+  .tag { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); font-size: .62em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  section { margin-top: 48px; }
+  h2 { font-size: 1.3rem; margin: 0 0 12px; }
+  ul { padding-left: 1.2rem; color: var(--muted); }
+  li { margin: 4px 0; }
+  li::marker { color: var(--accent); }
+  a { color: var(--link); text-underline-offset: 2px; }
+  a:focus-visible, .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: .9rem; }
+  footer a { color: inherit; }
+  ol.steps { padding-left: 1.2rem; color: var(--muted); }
+  ol.steps li { margin: 6px 0; }
+  details { margin: 10px 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
+  summary { cursor: pointer; font-weight: 600; color: var(--fg); }
+  details p { margin: 8px 0 0; color: var(--muted); }
+  .share-text { display: block; width: 100%; min-height: 6.5em; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 3px; background: var(--card); color: var(--fg); font: inherit; font-size: .92rem; resize: vertical; }
+  .copy-btn { cursor: pointer; font-family: inherit; }
+  .share-status { min-height: 1.4em; margin: 8px 0 0; color: var(--muted); font-size: .88rem; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+  .topbar { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+  .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--card); font-size: .8rem; font-weight: 700; letter-spacing: .03em; }
+  .lang-switch a { display: inline-block; padding: 3px 10px; border-radius: 999px; text-decoration: none; color: var(--muted); }
+  .lang-switch a:hover { background: var(--hover); color: var(--fg); }
+  .lang-switch .active { background: var(--btn); color: var(--btn-fg); }
+  .guide-head { text-align: left; }
+  .guide-head .tagline { margin-left: 0; margin-right: 0; max-width: 760px; }
+  .guide-head .buttons { justify-content: flex-start; }
+  .symptoms { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .symptoms li { margin: 0; }
+  .symptoms li::marker { content: none; }
+  .symptoms a { display: block; height: 100%; padding: 13px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); text-decoration: none; }
+  .symptoms a:hover { border-color: var(--border-strong); }
+  .symptoms a strong { display: block; }
+  .symptoms a span { display: block; margin-top: 3px; color: var(--muted); font-size: .9rem; }
+  @media (max-width: 700px) { .symptoms { grid-template-columns: 1fr; } }
+  .issue { border-top: 1px solid var(--border); padding-top: 6px; }
+  .symptom { color: var(--fg); }
+  .guide code { background: rgba(127,127,127,.16); padding: 1px 6px; border-radius: 4px; font-size: .92em; word-break: break-word; }
+  .guide-figures { display: grid; gap: 16px; margin-top: 16px; }
+  .guide-figure { margin: 0; }
+  .guide-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+  .guide-figure.shot img { max-width: 640px; }
+  .guide-figure figcaption { margin-top: 6px; color: var(--muted); font-size: .88rem; }
+  .guide-figure figcaption strong { color: var(--fg); }
+  .stop { margin-top: 18px; padding: 10px 14px; border-left: 3px solid var(--accent); border-radius: 6px; background: var(--card); color: var(--muted); font-size: .94rem; }
+  .stop strong { color: var(--fg); }
+  .backtop { margin: 10px 0 0; font-size: .86rem; }
+  .backtop a { color: var(--muted); }
+  .issue-title { display: flex; gap: 10px; align-items: baseline; }
+  .issue-title .num { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .guide-locate { margin-top: 22px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--muted); font-size: .92rem; }
+  .guide-locate a { font-weight: 600; }
+
+</style>
+</head>
+<body class="guide">
+<main class="wrap">
+  <div class="topbar">
+    <nav class="lang-switch" aria-label="Pilih bahasa">
+      <a href="panduan.html" hreflang="id" lang="id" class="active" aria-current="page">ID</a>
+      <a href="en/guide.html" hreflang="en" lang="en">EN</a>
+    </nav>
+  </div>
+  <header class="guide-head">
+    <h1>Panduan kendala TileKeeper</h1>
+    <p class="tagline">Program tidak dijalankan ulang, jendela pindah ke tempat yang salah, atau monitor ketiga tidak terbaca? Mulai dari keluhan yang paling mirip. Tombol dan tab di panduan ini memakai nama yang sama dengan di TileKeeper.</p>
+    <div class="buttons">
+      <a class="btn primary" href="./">Kembali ke beranda</a>
+      <a class="btn" href="#gejala">Ke daftar gejala</a>
+    </div>
+  </header>
+
+  <section id="gejala">
+    <h2>Kenali gejalanya</h2>
+    <p>Pilih keluhan yang paling dekat. Tiap bagian berisi gejala, sebab singkat, langkah bernomor, gambar penunjuk, dan kapan sebaiknya minta bantuan.</p>
+    <ul class="symptoms">
+      <li><a href="#smart-screen"><strong>Peringatan Windows melindungi PC Anda</strong><span>SmartScreen muncul saat pertama kali membuka TileKeeper.exe.</span></a></li>
+      <li><a href="#dotnet-48"><strong>TileKeeper meminta .NET Framework 4.8</strong><span>Muncul pesan tentang .NET Framework 4.8 atau aplikasi tidak mau terbuka.</span></a></li>
+      <li><a href="#tray-hidden"><strong>TileKeeper terbuka, tetapi jendelanya tidak muncul</strong><span>Ikon TileKeeper tersembunyi di area tray, atau jendela hanya mengecil saat ditutup.</span></a></li>
+      <li><a href="#program-not-relaunched"><strong>Program tidak dibuka lagi setelah ditutup</strong><span>Program di daftar Keep Apps Running berhenti, tetapi TileKeeper tidak menjalankannya ulang.</span></a></li>
+      <li><a href="#window-not-moved"><strong>Jendela tidak kembali ke layar atau petak yang ditentukan</strong><span>Jendela program tetap di monitor yang salah atau tidak mengikuti grid.</span></a></li>
+      <li><a href="#two-similar-entries"><strong>Dua entri mirip dan salah satunya menjalankan ulang program yang keliru</strong><span>Ada dua shortcut ke program yang sama; menutup satu memicu baris yang lain.</span></a></li>
+      <li><a href="#monitor-3-4-greyed"><strong>Layar 3 atau 4 abu-abu dan tertulis (not connected)</strong><span>Monitor ketiga atau keempat tidak terbaca, kontrol grid dan Rows/Cols mati.</span></a></li>
+      <li><a href="#grid-too-small"><strong>Save ditolak karena ukuran grid</strong><span>Pesan Save rejected muncul karena jumlah program lebih banyak daripada jumlah petak.</span></a></li>
+      <li><a href="#content-cut-off"><strong>Bagian bawah konten jendela terpotong</strong><span>Tepi bawah jendela aplikasi hilang saat ditata dengan title bar.</span></a></li>
+      <li><a href="#task-manager-denied"><strong>Task Manager menampilkan Access Denied saat mengakhiri TileKeeper</strong><span>TileKeeper tidak bisa dihentikan lewat Task Manager dari akun pengguna biasa.</span></a></li>
+      <li><a href="#config-damaged"><strong>Pengaturan kembali ke awal atau muncul pesan config rusak</strong><span>Config hilang atau rusak, atau TileKeeper meminta pengaturan diatur ulang.</span></a></li>
+      <li><a href="#startup"><strong>TileKeeper tidak jalan otomatis saat Windows menyala</strong><span>Setelah login, TileKeeper belum berjalan.</span></a></li>
+      <li><a href="#updates"><strong>Cek pembaruan gagal atau tidak menemukan rilis baru</strong><span>Tombol Check for updates gagal, atau Open release page tidak membuka browser.</span></a></li>
+    </ul>
+  </section>
+  <section class="issue" id="smart-screen">
+    <h2 class="issue-title"><span class="num">1.</span> <span>Peringatan Windows melindungi PC Anda</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> muncul jendela <strong>Windows melindungi PC Anda</strong> dengan tombol <strong>Jangan jalankan</strong>, atau peringatan penerbit tidak dikenal.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> rilis TileKeeper belum ditandatangani secara digital, jadi SmartScreen meminta konfirmasi saat berkas pertama kali dijalankan.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Pastikan ZIP diunduh dari <a href="https://github.com/asqal90/TileKeeper/releases">halaman rilis TileKeeper</a> atau dari situs ini.</li>
+      <li>Di jendela SmartScreen, klik <strong>Info selengkapnya</strong> (di Windows berbahasa Inggris: <strong>More info</strong>).</li>
+      <li>Klik <strong>Jalankan saja</strong> (<strong>Run anyway</strong>), lalu ikuti langkah pemasangan di bawah.</li>
+      <li>Kalau perlu, cocokkan ZIP dengan <code>SHA256SUMS.txt</code> di rilis yang sama.</li>
+    </ol>
+    <div class="guide-figures">
+    <figure class="guide-figure"><img src="guide/smartscreen-id.svg" width="960" height="430" alt="Ilustrasi dialog SmartScreen: klik Info selengkapnya lalu Jalankan saja" loading="lazy" decoding="async"><figcaption><strong>Ilustrasi.</strong> Klik Info selengkapnya (1), lalu Jalankan saja (2).</figcaption></figure>
+    </div>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau tombol Jalankan saja tidak ada, pastikan berkas sudah diekstrak dari ZIP dan dijalankan dari folder hasil ekstrak. Kalau SmartScreen diblokir kebijakan kantor, hubungi admin IT.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="dotnet-48">
+    <h2 class="issue-title"><span class="num">2.</span> <span>TileKeeper meminta .NET Framework 4.8</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> TileKeeper tidak terbuka dan Windows menampilkan pesan bahwa .NET Framework 4.8 dibutuhkan, atau sebuah jendela pemasangan .NET muncul.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> TileKeeper berjalan di .NET Framework 4.8. Windows 10 dan 11 yang sudah diperbarui biasanya sudah memilikinya; Windows 10 lama atau edisi yang dimodifikasi bisa belum.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Ekstrak <code>TileKeeper-win.zip</code> ke folder sendiri, misalnya di Dokumen, lalu jalankan <code>TileKeeper.exe</code> dari folder itu.</li>
+      <li>Kalau muncul pesan tentang .NET Framework 4.8, pasang .NET Framework 4.8 Runtime dari situs resmi Microsoft: <a href="https://dotnet.microsoft.com/download/dotnet-framework/net48">dotnet.microsoft.com/download/dotnet-framework/net48</a>.</li>
+      <li>Minta izin administrator kalau diminta, lalu mulai ulang komputer setelah pemasangan selesai.</li>
+      <li>Jalankan <code>TileKeeper.exe</code> lagi. Ikonnya akan muncul di area tray.</li>
+    </ol>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau pemasangan .NET gagal, catat pesan error-nya untuk admin IT. TileKeeper hanya didukung di Windows 10 dan Windows 11; Windows 7 dan 8 tidak didukung.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="tray-hidden">
+    <h2 class="issue-title"><span class="num">3.</span> <span>TileKeeper terbuka, tetapi jendelanya tidak muncul</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> setelah menjalankan TileKeeper tidak ada jendela di layar, hanya ikon kecil di pojok kanan taskbar yang kadang tidak terlihat.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> TileKeeper hidup di area tray. Menekan X hanya menyembunyikan jendela ke tray; untuk benar-benar keluar harus lewat menu tray <strong>Exit</strong>.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Klik panah <strong>^</strong> di pojok kanan taskbar, lalu cari ikon TileKeeper.</li>
+      <li>Klik dua kali ikon TileKeeper, atau klik kanan lalu pilih <strong>Show</strong>.</li>
+      <li>Kalau ikon tidak ada sama sekali, jalankan <code>TileKeeper.exe</code> lagi. Kalau ada dua ikon, hentikan yang lama lewat tray → <strong>Exit</strong>.</li>
+    </ol>
+    <div class="guide-figures">
+    <figure class="guide-figure"><img src="guide/tray-hidden-id.svg" width="960" height="300" alt="Ilustrasi ikon tray tersembunyi: klik panah di taskbar lalu ikon aplikasi" loading="lazy" decoding="async"><figcaption><strong>Ilustrasi.</strong> Ikon TileKeeper bisa tersimpan di balik panah ^ taskbar.</figcaption></figure>
+    <figure class="guide-figure shot"><img src="screenshot-tray-menu.png" width="570" height="277" alt="Menu tray TileKeeper berisi Show, About, dan Exit" loading="lazy" decoding="async"><figcaption><strong>Tangkapan layar asli.</strong> Menu tray TileKeeper: Show, About, dan Exit.</figcaption></figure>
+    </div>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau Task Manager menunjukkan TileKeeper sudah berjalan tetapi ikon tetap tidak terlihat, periksa pengaturan Windows untuk menampilkan semua ikon di area notifikasi.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="program-not-relaunched">
+    <h2 class="issue-title"><span class="num">4.</span> <span>Program tidak dibuka lagi setelah ditutup</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> aplikasi yang sudah ditambahkan berhenti atau ditutup, lalu tidak muncul lagi setelah beberapa saat.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> TileKeeper hanya menjalankan ulang program yang dicentang <strong>Enable</strong> di tab <strong>Keep Apps Running</strong>, saat <strong>Keep Running</strong> menyala dan jalur berkasnya masih valid.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Klik kanan ikon tray → <strong>Show</strong>, lalu buka tab <strong>Keep Apps Running</strong>.</li>
+      <li>Pastikan <strong>Keep Running</strong> dicentang dan <strong>Cycle (seconds)</strong> tidak terlalu lama, misalnya 15 detik.</li>
+      <li>Centang kotak <strong>Enable</strong> di baris program yang bersangkutan.</li>
+      <li>Pastikan kolom Path masih menunjuk ke berkas yang ada. Kalau program sudah dipindah, klik <strong>Remove</strong> lalu <strong>Add...</strong> dan pilih berkasnya lagi.</li>
+      <li>Klik <strong>Save &amp; Close</strong>.</li>
+    </ol>
+    <div class="guide-figures">
+    <figure class="guide-figure shot"><img src="screenshot-programs-annotated.png" width="531" height="895" alt="Tab Keep Apps Running dengan tombol Add, area drop, dan daftar program" loading="lazy" decoding="async"><figcaption><strong>Tangkapan layar asli.</strong> Tab Keep Apps Running: daftar program, kotak Enable, tombol Add, dan area drop.</figcaption></figure>
+    </div>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> TileKeeper tidak bisa menambahkan dirinya sendiri dan tidak menjalankan ulang berkas teks, dokumen, gambar, atau video. Daftar jenis berkas yang bisa dijalankan ulang ada di <a href="https://github.com/asqal90/TileKeeper/blob/main/docs/USER_GUIDE.md">panduan pengguna</a>.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="window-not-moved">
+    <h2 class="issue-title"><span class="num">5.</span> <span>Jendela tidak kembali ke layar atau petak yang ditentukan</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> setelah program dijalankan ulang atau koneksi tersambung lagi, jendelanya tidak berada di monitor dan petak yang sudah diatur.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> penataan jendela butuh dua hal: program dicentang di layar yang benar, dan <strong>Enable Custom Position</strong> menyala. Kalau satu aplikasi punya beberapa jendela, TileKeeper juga harus tahu jendela mana yang dipakai.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Buka tab <strong>Arrange Windows</strong>. Centang program di bawah layar yang diinginkan (<strong>Screen 1</strong> sampai <strong>Screen 4</strong>), lalu atur <strong>Rows</strong> dan <strong>Cols</strong>.</li>
+      <li>Klik petak di preview kalau program perlu dipasang di sel tertentu.</li>
+      <li>Centang <strong>Enable Custom Position</strong> di bagian atas tab.</li>
+      <li>Kalau TileKeeper memindahkan jendela kecil pendamping, centang <strong>Match largest</strong> di baris program itu.</li>
+      <li>Centang <strong>AutoFit</strong> kalau jendela harus memenuhi petak, dan <strong>Borderless</strong> kalau title bar perlu dihilangkan. Lalu klik <strong>Save &amp; Close</strong>.</li>
+    </ol>
+    <div class="guide-figures">
+    <figure class="guide-figure shot"><img src="screenshot-position-annotated.png" width="531" height="895" alt="Tab Arrange Windows dengan Screen 1 sampai 4, grid 3x3, AutoFit, Borderless, dan Match largest" loading="lazy" decoding="async"><figcaption><strong>Tangkapan layar asli.</strong> Tab Arrange Windows: pilihan layar, grid, AutoFit, Borderless, dan Match largest.</figcaption></figure>
+    </div>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau jendela tetap tidak pindah, periksa apakah aplikasi itu berjalan dengan hak administrator. TileKeeper yang berjalan sebagai pengguna biasa bisa ditolak oleh jendela yang lebih tinggi haknya; jalankan keduanya dengan hak yang sama lalu coba lagi.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="two-similar-entries">
+    <h2 class="issue-title"><span class="num">6.</span> <span>Dua entri mirip dan salah satunya menjalankan ulang program yang keliru</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> daftar berisi dua baris untuk program yang sama, dan saat satu jendela ditutup TileKeeper menjalankan ulang baris yang salah.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> TileKeeper membedakan dua entri dari argumennya. Dua shortcut dengan argumen berbeda dianggap dua entri; kalau argumennya sama, keduanya dianggap satu entri.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Buka tab <strong>Keep Apps Running</strong> dan periksa kedua baris. Kalau tidak butuh keduanya, pilih baris yang tidak dipakai lalu klik <strong>Remove</strong>.</li>
+      <li>Kalau memang butuh dua sesi, misalnya dua host VNC, buat dua shortcut dengan argumen berbeda lalu tambahkan keduanya dengan <strong>Add...</strong>.</li>
+      <li>Centang <strong>Enable</strong> hanya pada entri yang ingin dijaga, lalu klik <strong>Save &amp; Close</strong>.</li>
+    </ol>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau ragu apakah argumennya berbeda, klik kanan shortcut di Windows, buka <strong>Properties</strong>, dan bandingkan kolom <strong>Target</strong>. Hapus lalu tambahkan ulang baris yang meragukan.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="monitor-3-4-greyed">
+    <h2 class="issue-title"><span class="num">7.</span> <span>Layar 3 atau 4 abu-abu dan tertulis (not connected)</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> di tab <strong>Arrange Windows</strong>, <strong>Screen 3</strong> atau <strong>Screen 4</strong> tertulis <strong>(not connected)</strong> dan pengaturannya tidak bisa dipakai.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> Windows tidak mendeteksi monitor itu saat TileKeeper membaca daftar layar, jadi kontrol untuk layar tersebut dinonaktifkan.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Pastikan kabel dan daya monitor tersambung, lalu nyalakan monitor.</li>
+      <li>Di Windows buka <strong>Pengaturan</strong> → <strong>Sistem</strong> → <strong>Layar</strong>, klik <strong>Deteksi</strong> (<strong>Detect</strong>). Bisa juga tekan <strong>Win + P</strong> lalu pilih <strong>Extend</strong>.</li>
+      <li>Kembali ke TileKeeper. Kalau monitor sudah terbaca, kontrol layar itu langsung aktif lagi.</li>
+      <li>Kalau hanya ingin membersihkan penugasan lama di layar yang sudah tidak ada, buka centangnya lalu klik <strong>Save &amp; Close</strong>.</li>
+    </ol>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau Windows sendiri tidak melihat monitor ketiga atau keempat, periksa kabel, port, atau driver layar. TileKeeper hanya bisa menata monitor yang terdeteksi Windows.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="grid-too-small">
+    <h2 class="issue-title"><span class="num">8.</span> <span>Save ditolak karena ukuran grid</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> saat klik <strong>Save &amp; Close</strong> muncul pesan seperti <strong>Screen 1: 5 programs exceed the grid 2x2.</strong> dan pengaturan tidak tersimpan.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> satu layar maksimal memakai grid 3×3, yaitu 9 petak. Kalau program yang dicentang untuk layar itu lebih banyak daripada Rows × Cols, penyimpanan ditolak.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Catat nomor layar di pesan error, lalu buka layar itu di tab <strong>Arrange Windows</strong>.</li>
+      <li>Perbesar <strong>Rows</strong> atau <strong>Cols</strong>, misalnya dari 2×2 menjadi 3×2, atau kurangi jumlah program yang dicentang untuk layar itu.</li>
+      <li>Klik <strong>Save &amp; Close</strong> lagi.</li>
+    </ol>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau sudah 9 program dan semuanya harus tampil, bagi ke layar lain. TileKeeper tidak mendukung grid lebih dari 3×3 per layar.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="content-cut-off">
+    <h2 class="issue-title"><span class="num">9.</span> <span>Bagian bawah konten jendela terpotong</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> saat <strong>Borderless</strong> tidak dicentang, bagian bawah jendela aplikasi yang ditata hilang atau terpotong.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> sebagian aplikasi menggambar isinya pada ukuran kanvas tetap dan tidak menyesuaikan diri dengan area yang lebih kecil setelah title bar memakan ruang.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Buka tab <strong>Arrange Windows</strong>, lalu centang <strong>Borderless</strong> untuk layar itu.</li>
+      <li>Klik <strong>Save &amp; Close</strong>, lalu periksa jendelanya lagi.</li>
+      <li>Kalau kontennya tetap terpotong, atur aplikasi tersebut agar menyesuaikan ukuran jendela, atau matikan <strong>AutoFit</strong> supaya jendela memakai seluruh area kerja monitor.</li>
+    </ol>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> ini perilaku aplikasi yang ditata, bukan kerusakan TileKeeper. Kalau aplikasi punya pengaturan skala atau resolusi sendiri, coba ubah dari aplikasi itu.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="task-manager-denied">
+    <h2 class="issue-title"><span class="num">10.</span> <span>Task Manager menampilkan Access Denied saat mengakhiri TileKeeper</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> saat mencoba <strong>End task</strong> pada TileKeeper di Task Manager muncul pesan <strong>Access is denied</strong>.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> <strong>Process Protection</strong> aktif secara bawaan dan menolak End Task dari akun pengguna biasa.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Untuk menghentikan TileKeeper, klik kanan ikon tray lalu pilih <strong>Exit</strong>. Build ini tidak meminta password.</li>
+      <li>Kalau staf pendukung perlu bisa menutup TileKeeper dari Task Manager, buka tab <strong>Display &amp; Settings</strong> dan matikan <strong>Block Task Manager End Task for standard users</strong>.</li>
+      <li>Klik <strong>Save &amp; Close</strong>, lalu keluar lewat tray → <strong>Exit</strong> dan buka TileKeeper lagi supaya pengaturan berlaku.</li>
+    </ol>
+    <div class="guide-figures">
+    <figure class="guide-figure shot"><img src="screenshot-system.png" width="495" height="757" alt="Tab Display &amp; Settings dengan Process Protection dan Block Task Manager End Task for standard users" loading="lazy" decoding="async"><figcaption><strong>Tangkapan layar asli.</strong> Process Protection ada di tab Display &amp; Settings.</figcaption></figure>
+    </div>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau <strong>Exit</strong> di menu tray juga tidak bisa, akhiri prosesnya dari Task Manager dengan akun administrator. Build lama yang meminta password saat keluar berbeda dengan build tanpa password ini.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="config-damaged">
+    <h2 class="issue-title"><span class="num">11.</span> <span>Pengaturan kembali ke awal atau muncul pesan config rusak</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> daftar program dan tata letak kosong; muncul pesan seperti <strong>TileKeeper found a damaged configuration file and restored the last saved backup.</strong> atau <strong>TileKeeper could not restore a backup. Default settings were applied.</strong></p>
+    <p><strong>Kenapa bisa terjadi:</strong> konfigurasi disimpan di <code>TileKeeper.exe.config</code> di folder aplikasi, dengan cadangan di <code>%AppData%\TileKeeper</code>. TileKeeper memperbaiki config rusak dari cadangan yang sehat, lalu beralih ke pengaturan bawaan kalau cadangan tidak bisa dipakai.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Baca pesan yang muncul. Kalau tertulis backup berhasil dipulihkan, periksa daftar program di tab <strong>Keep Apps Running</strong>.</li>
+      <li>Kalau tertulis default settings were applied, atur ulang program dan tata letak, lalu klik <strong>Save &amp; Close</strong>.</li>
+      <li>Kalau muncul pesan <strong>could not repair the configuration file</strong>, pastikan folder TileKeeper bisa ditulis. Pindahkan folder TileKeeper dari Program Files ke Dokumen, lalu jalankan lagi.</li>
+      <li>Kalau berkas config dihapus, TileKeeper membuatnya lagi saat dibuka. Aplikasi bisa sempat menutup dan membuka diri sekali (ikon tray terlihat dua kali berturut-turut), lalu berjalan dengan pengaturan awal.</li>
+      <li>Berkas rusak diarsipkan di <code>%AppData%\TileKeeper\broken</code>. Hindari <strong>Reset Programs &amp; Layout</strong> kalau hanya ingin memperbaiki satu hal, karena tombol itu menghapus semua pengaturan dan cadangannya.</li>
+    </ol>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau pesan kerusakan muncul berulang kali, salin folder <code>%AppData%\TileKeeper</code> dan berkas <code>TileKeeper.exe.config</code>, lalu lampirkan saat melapor di <a href="https://github.com/asqal90/TileKeeper/issues">halaman issue</a>.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="startup">
+    <h2 class="issue-title"><span class="num">12.</span> <span>TileKeeper tidak jalan otomatis saat Windows menyala</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> TileKeeper harus dibuka manual setiap kali komputer dinyalakan.</p>
+    <p><strong>Kenapa bisa terjadi:</strong> TileKeeper tidak punya opsi jalankan otomatis sendiri; caranya menaruh pintasan di folder Startup Windows.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Cari <code>TileKeeper.exe</code> di folder hasil ekstrak.</li>
+      <li>Tekan <strong>Win + R</strong>, ketik <code>shell:startup</code>, lalu tekan Enter.</li>
+      <li>Klik kanan <code>TileKeeper.exe</code> → <strong>Buat pintasan</strong> (<strong>Create shortcut</strong>). Di Windows 11, pilih <strong>Tampilkan opsi lainnya</strong> (<strong>Show more options</strong>) dulu kalau opsinya belum terlihat. Lalu pindahkan pintasan itu ke folder Startup yang terbuka.</li>
+      <li>Masuk ulang ke Windows atau mulai ulang komputer. Ikon TileKeeper akan muncul di tray.</li>
+    </ol>
+    <div class="guide-figures">
+    <figure class="guide-figure"><img src="guide/startup-folder-id.svg" width="960" height="360" alt="Ilustrasi folder Startup: tekan Win+R, ketik shell:startup, tempel shortcut TileKeeper" loading="lazy" decoding="async"><figcaption><strong>Ilustrasi.</strong> Tekan Win+R, ketik shell:startup, lalu tempel pintasan TileKeeper.</figcaption></figure>
+    </div>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau pintasan tidak muncul di folder yang benar, buka <strong>Task Manager</strong> → <strong>Startup</strong> dan pastikan pintasannya tidak dinonaktifkan. Kebijakan kantor juga bisa memblokir folder Startup.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+
+  <section class="issue" id="updates">
+    <h2 class="issue-title"><span class="num">13.</span> <span>Cek pembaruan gagal atau tidak menemukan rilis baru</span></h2>
+    <p class="symptom"><strong>Gejala:</strong> di tab <strong>Display &amp; Settings</strong>, <strong>Check for updates</strong> tidak menemukan versi baru, atau muncul <strong>Could not open the release page. Open this address in your browser:</strong></p>
+    <p><strong>Kenapa bisa terjadi:</strong> pemeriksaan hanya membaca rilis terbaru dari GitHub lalu membuka halaman rilis di browser. TileKeeper tidak mengganti berkasnya sendiri.</p>
+    <p><strong>Langkahnya:</strong></p>
+    <ol class="steps">
+      <li>Pastikan komputer terhubung internet, lalu klik <strong>Check for updates</strong> di tab <strong>Display &amp; Settings</strong>.</li>
+      <li>Kalau browser tidak terbuka, salin alamat yang tertulis di pesan error lalu buka manual di browser.</li>
+      <li>Unduh <code>TileKeeper-win.zip</code> terbaru dari halaman rilis, tutup TileKeeper lewat tray → <strong>Exit</strong>, lalu timpa berkas lama dengan hasil ekstrak yang baru.</li>
+      <li>Pengaturan dan daftar program tetap aman di config dan cadangan <code>%AppData%\TileKeeper</code>.</li>
+    </ol>
+    <div class="guide-figures">
+    <figure class="guide-figure shot"><img src="screenshot-system.png" width="495" height="757" alt="Tab Display &amp; Settings dengan tombol Check for updates dan Open release page" loading="lazy" decoding="async"><figcaption><strong>Tangkapan layar asli.</strong> Tombol Check for updates dan Open release page ada di tab Display &amp; Settings.</figcaption></figure>
+    </div>
+    <p class="stop"><strong>Kalau belum berhasil:</strong> kalau GitHub tidak bisa dibuka dari jaringan kantor, minta admin atau unduh rilis dari jaringan lain.</p>
+    <p class="backtop"><a href="#gejala">↑ Kembali ke daftar gejala</a></p>
+  </section>
+  <section id="faq">
+    <h2>Pertanyaan umum lainnya</h2>
+    <p>Pertanyaan seputar pemasangan dan cara kerja TileKeeper.</p>
+    <details>
+      <summary>Apakah TileKeeper perlu dipasang?</summary>
+      <p>Tidak. TileKeeper berupa ZIP portabel: ekstrak ke folder sendiri lalu jalankan <code>TileKeeper.exe</code>. Kebutuhannya Windows 10/11 dan .NET Framework 4.8.</p>
+    </details>
+    <details>
+      <summary>Kenapa menekan X tidak menutup TileKeeper?</summary>
+      <p>X hanya menyembunyikan jendela ke area tray. Untuk menghentikan TileKeeper, klik kanan ikon tray lalu pilih <strong>Exit</strong>.</p>
+    </details>
+    <details>
+      <summary>Kenapa TileKeeper langsung keluar tanpa meminta password?</summary>
+      <p>Build ini memang build tanpa password: <strong>Exit</strong> langsung menghentikan program. Kalau muncul permintaan password, kamu memakai build lain yang lebih lama.</p>
+    </details>
+    <details>
+      <summary>Apakah TileKeeper bisa jalan otomatis saat Windows menyala?</summary>
+      <p>Bisa, lewat folder Startup. Tekan <strong>Win + R</strong>, ketik <code>shell:startup</code>, lalu tempel pintasan TileKeeper di folder itu.</p>
+    </details>
+    <details>
+      <summary>Berapa monitor dan petak yang didukung?</summary>
+      <p>Hingga 4 monitor dalam satu pengaturan, dengan grid maksimal 3×3 atau 9 petak per layar. Konfigurasi 3 dan 4 layar diuji memakai virtual display driver.</p>
+    </details>
+    <details>
+      <summary>Apakah TileKeeper bisa menjalankan ulang dirinya sendiri?</summary>
+      <p>Tidak. TileKeeper menolak menambahkan dirinya sendiri ke daftar. Berkas teks, dokumen, gambar, dan video juga belum bisa dijalankan ulang.</p>
+    </details>
+    <details>
+      <summary>Apakah TileKeeper menggantikan VNC atau RDP?</summary>
+      <p>Tidak. TileKeeper menjaga aplikasi tetap jalan dan mengembalikan jendelanya; koneksi VNC atau RDP tetap dibuka oleh viewer masing-masing.</p>
+    </details>
+    <details>
+      <summary>Di mana pengaturan TileKeeper disimpan?</summary>
+      <p>Di <code>TileKeeper.exe.config</code> di folder aplikasi, dengan cadangan di <code>%AppData%\TileKeeper</code>. Berkas rusak diarsipkan di <code>%AppData%\TileKeeper\broken</code>.</p>
+    </details>
+    <details>
+      <summary>Kenapa muncul Access Denied di Task Manager?</summary>
+      <p><strong>Process Protection</strong> aktif secara bawaan. Gunakan tray → <strong>Exit</strong>, atau matikan <strong>Block Task Manager End Task for standard users</strong> di tab <strong>Display &amp; Settings</strong>, simpan, lalu buka ulang TileKeeper.</p>
+    </details>
+    <details>
+      <summary>Apakah TileKeeper jalan di Windows 7?</summary>
+      <p>Tidak. TileKeeper didukung di Windows 10 dan Windows 11 dengan .NET Framework 4.8.</p>
+    </details>
+  </section>
+
+  <section id="bantuan">
+    <h2>Masih butuh bantuan?</h2>
+    <p>Kalau langkah di atas belum menyelesaikan masalah, buka <a href="https://github.com/asqal90/TileKeeper/issues">halaman issue TileKeeper</a>. Sertakan versi TileKeeper dan Windows, aplikasi yang sedang ditata, pesan error yang muncul, dan langkah yang sudah kamu coba.</p>
+    <p>Dokumentasi lain: <a href="https://github.com/asqal90/TileKeeper/blob/main/docs/USER_GUIDE.md">panduan pengguna</a> · <a href="https://github.com/asqal90/TileKeeper#readme">README</a> · <a href="https://github.com/asqal90/TileKeeper/releases">halaman rilis</a>.</p>
+  </section>
+
+  <footer>
+    <span>TileKeeper — jaga program tetap berjalan dan jendelanya tetap tertata.</span>
+    <a href="./">Beranda</a> ·
+    <a href="https://asqal90.github.io/">ASQAL90</a> ·
+    <a href="https://asqal90.github.io/Pungkas/">Pungkas</a> ·
+    <a href="https://asqal90.github.io/PrayerAutomation/">Ayo Jama'ah!</a>
+  </footer>
+</main>
+</body>
+</html>
