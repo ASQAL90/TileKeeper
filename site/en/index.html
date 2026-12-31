@@ -133,6 +133,34 @@
   .topbar { justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
   header .portal-home { position:absolute; top:0; left:0; }
   @media (max-width:560px) { header .portal-home { position:static; margin:0 auto 10px; } }
+  /* manual theme toggle */
+  :root[data-theme="dark"] { color-scheme: dark; --bg:#0f172a; --card:#111c33; --fg:#e8eefc; --muted:#9fb0cd;
+    --border:#1f2f4d; --border-strong:#3b4f73;
+    --accent:#4fa8ff; --link:#4fa8ff; --btn:#4fa8ff; --btn-fg:#0f172a;
+    --amber:#ffb84d; --amber-fg:#1a1a1a; --red:#ff7a7a;
+    --hover:rgba(232,238,252,.08); --focus:#4fa8ff; }
+  :root[data-theme="light"] { color-scheme: light; --bg:#f0f0f0; --card:#ffffff; --fg:#1a1a1a; --muted:#5a5a5a;
+      --border:#c8c8c8; --border-strong:#8a8a8a;
+      --accent:#0057b8; --link:#0057b8; --btn:#0057b8; --btn-fg:#ffffff;
+      --amber:#e68a00; --amber-fg:#1a1a1a; --red:#b50000;
+      --hover:rgba(26,26,26,.06); --focus:#0057b8; }
+  .theme-toggle { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; padding:0; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--muted); cursor:pointer; transition:background-color .12s ease, border-color .12s ease, color .12s ease; }
+  .theme-toggle:hover { background:var(--hover); border-color:var(--border-strong); color:var(--fg); }
+  .theme-toggle:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  .theme-toggle .theme-icon { width:16px; height:16px; fill:currentColor; display:none; flex:none; }
+  .theme-toggle .icon-sun { display:block; }
+  @media (prefers-color-scheme: light) { .theme-toggle .icon-sun { display:none; } .theme-toggle .icon-moon { display:block; } }
+  :root[data-theme="dark"] .theme-toggle .icon-sun { display:block; }
+  :root[data-theme="dark"] .theme-toggle .icon-moon { display:none; }
+  :root[data-theme="light"] .theme-toggle .icon-sun { display:none; }
+  :root[data-theme="light"] .theme-toggle .icon-moon { display:block; }
+  .top-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  header .top-actions { position:absolute; top:0; right:0; }
+  header .top-actions .langswitch { position:static; margin:0; }
+  .topbar { align-items:center; gap:8px; }
+  @media (max-width:560px) { header .top-actions { position:static; justify-content:center; margin:0 auto 14px; } }
+  @media (prefers-reduced-motion: reduce) { .theme-toggle { transition:none; } }
+
 </style>
 <script type="application/ld+json">
 {
@@ -176,15 +204,16 @@
   ]
 }
 </script>
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
 <body>
 <main class="wrap">
   <div class="topbar">
     <a class="portal-home" href="https://asqal90.github.io/en/" aria-label="Back to the ASQAL90 home page" title="Back to the ASQAL90 home page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>ASQAL90</span></a>
-    <nav class="lang-switch" aria-label="Choose language">
+    <div class="top-actions"><button type="button" class="theme-toggle" data-theme-toggle data-label-light="Switch to light theme" data-label-dark="Switch to dark theme" aria-label="Switch to light theme" title="Switch to light theme"><svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41M2 12h2M20 12h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg></button><nav class="lang-switch" aria-label="Choose language">
       <a href="../" hreflang="id" lang="id">ID</a>
       <a href="./" hreflang="en" lang="en" class="active" aria-current="page">EN</a>
-    </nav>
+    </nav></div>
   </div>
   <header>
     <h1>TileKeeper<span class="tag">v1.2.5</span></h1>
@@ -409,6 +438,47 @@
         });
       }
     });
+  })();
+
+  // Theme toggle
+  (function initThemeToggle() {
+    var root = document.documentElement;
+    if (!root) return;
+    var buttons = document.querySelectorAll('[data-theme-toggle]');
+    if (!buttons.length) return;
+    var media = (typeof window !== 'undefined' && typeof window.matchMedia === 'function')
+      ? window.matchMedia('(prefers-color-scheme: light)') : null;
+    function storedTheme() {
+      try {
+        var value = localStorage.getItem('theme');
+        if (value === 'light' || value === 'dark') return value;
+      } catch (e) {}
+      return null;
+    }
+    function currentTheme() {
+      var attr = root.getAttribute('data-theme');
+      if (attr === 'light' || attr === 'dark') return attr;
+      return media && media.matches ? 'light' : 'dark';
+    }
+    function apply(theme) {
+      root.setAttribute('data-theme', theme);
+      Array.prototype.forEach.call(buttons, function (btn) {
+        var label = btn.getAttribute(theme === 'dark' ? 'data-label-light' : 'data-label-dark');
+        if (label) {
+          btn.setAttribute('aria-label', label);
+          btn.setAttribute('title', label);
+        }
+      });
+    }
+    Array.prototype.forEach.call(buttons, function (btn) {
+      btn.addEventListener('click', function () {
+        var next = currentTheme() === 'dark' ? 'light' : 'dark';
+        apply(next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+    });
+    var saved = storedTheme();
+    apply(saved || currentTheme());
   })();
 })();
 </script>
