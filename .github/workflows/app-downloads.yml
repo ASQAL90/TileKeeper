@@ -79,9 +79,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --detach
           git read-tree --empty
-          mkdir -p app-downloads
-          cp "$RUNNER_TEMP/badge/"*.json app-downloads/
-          git add app-downloads
+          cp "$RUNNER_TEMP/badge/"*.json .
+          git add app-downloads.json app-downloads-en.json
           tree=$(git write-tree)
           git fetch -q origin refs/heads/badges:refs/remotes/origin/badges 2>/dev/null || true
           if git rev-parse -q --verify refs/remotes/origin/badges >/dev/null; then
