@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d">
+<title id="t">Ilustrasi dialog SmartScreen: klik Info selengkapnya lalu Jalankan saja</title>
+<desc id="d">Dua panel dialog Windows melindungi PC Anda. Panel pertama menandai tautan Info selengkapnya dengan nomor 1. Panel kedua menampilkan nama aplikasi dan penerbit tidak dikenal, lalu menandai tombol Jalankan saja dengan nomor 2.</desc>
+<rect x="0" y="0" width="960" height="430" rx="0" fill="#eef2f7"/><rect x="28" y="28" width="414" height="374" rx="12" fill="#ffffff" stroke="#c7d2e1" stroke-width="2"/>
+<text x="52" y="70" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start">Windows melindungi PC Anda</text>
+<line x1="407" y1="60" x2="417" y2="70" stroke="#52607a" stroke-width="2" stroke-linecap="round"/>
+<line x1="417" y1="60" x2="407" y2="70" stroke="#52607a" stroke-width="2" stroke-linecap="round"/>
+<line x1="44" y1="94" x2="426" y2="94" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 70 124 L 92 114 L 114 124 L 114 151 Q 114 170 92 180 Q 70 170 70 151 Z" fill="#0067c0"/><rect x="89" y="132" width="6" height="23" rx="3" fill="#ffffff"/><circle cx="92" cy="165" r="4" fill="#ffffff"/>
+<text x="132" y="140" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Microsoft Defender SmartScreen mencegah</text>
+<text x="132" y="159" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#334155" text-anchor="start">aplikasi yang tidak dikenal berjalan.</text>
+<text x="132" y="178" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Menjalankan aplikasi ini dapat</text>
+<text x="132" y="197" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#334155" text-anchor="start">membahayakan PC Anda.</text>
+<rect x="52" y="342" width="150" height="40" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="127" y="367" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="600" fill="#14213d" text-anchor="middle">Jangan jalankan</text>
+<rect x="216" y="342" width="202" height="40" rx="7" fill="#ffffff" stroke="#0067c0" stroke-width="2.5"/>
+<text x="317" y="367" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="700" fill="#0067c0" text-anchor="middle">Info selengkapnya</text>
+<circle cx="416" cy="344" r="15" fill="#e8590c" stroke="#ffffff" stroke-width="2"/><text x="416" y="349" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="518" y="28" width="414" height="374" rx="12" fill="#ffffff" stroke="#c7d2e1" stroke-width="2"/>
+<text x="542" y="70" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start">Windows melindungi PC Anda</text>
+<line x1="897" y1="60" x2="907" y2="70" stroke="#52607a" stroke-width="2" stroke-linecap="round"/>
+<line x1="907" y1="60" x2="897" y2="70" stroke="#52607a" stroke-width="2" stroke-linecap="round"/>
+<line x1="534" y1="94" x2="916" y2="94" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 560 124 L 582 114 L 604 124 L 604 151 Q 604 170 582 180 Q 560 170 560 151 Z" fill="#0067c0"/><rect x="579" y="132" width="6" height="23" rx="3" fill="#ffffff"/><circle cx="582" cy="165" r="4" fill="#ffffff"/>
+<text x="622" y="140" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Microsoft Defender SmartScreen mencegah</text>
+<text x="622" y="159" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#334155" text-anchor="start">aplikasi yang tidak dikenal berjalan.</text>
+<text x="622" y="178" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Menjalankan aplikasi ini dapat</text>
+<text x="622" y="197" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#334155" text-anchor="start">membahayakan PC Anda.</text>
+<rect x="542" y="216" width="366" height="56" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="556" y="239" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="600" fill="#14213d" text-anchor="start">Aplikasi: app.exe</text>
+<text x="556" y="259" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Penerbit: Penerbit tidak dikenal</text>
+<rect x="542" y="342" width="150" height="40" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="617" y="367" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="600" fill="#14213d" text-anchor="middle">Jangan jalankan</text>
+<rect x="706" y="342" width="202" height="40" rx="7" fill="#0067c0" stroke="#0067c0" stroke-width="2"/>
+<text x="807" y="367" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Jalankan saja</text>
+<circle cx="906" cy="344" r="15" fill="#e8590c" stroke="#ffffff" stroke-width="2"/><text x="906" y="349" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<line x1="446" y1="214" x2="510" y2="214" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/><polygon points="512,214 503,208 503,220" fill="#e8590c"/>
+</svg>

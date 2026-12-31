@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="t d">
+<title id="t">Ilustrasi ikon tray tersembunyi: klik panah di taskbar lalu ikon aplikasi</title>
+<desc id="d">Taskbar Windows dengan panah ikon tersembunyi di pojok kanan ditandai nomor 1. Panel ikon tersembunyi terbuka di atasnya, berisi tiga ikon aplikasi; ikon aplikasi pertama ditandai nomor 2.</desc>
+<rect x="0" y="0" width="960" height="300" rx="0" fill="#eef2f7"/><rect x="24" y="36" width="468" height="92" rx="12" fill="#ffffff" stroke="#c7d2e1" stroke-width="2"/>
+<text x="40" y="74" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="600" fill="#14213d" text-anchor="start">1  Klik panah ^ di pojok kanan taskbar.</text>
+<text x="40" y="104" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="600" fill="#14213d" text-anchor="start">2  Klik ikon aplikasi untuk membuka menunya.</text>
+<rect x="520" y="40" width="330" height="154" rx="10" fill="#ffffff" stroke="#c7d2e1" stroke-width="2"/>
+<text x="538" y="68" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="600" fill="#52607a" text-anchor="start">Ikon tersembunyi</text>
+<rect x="538" y="90" width="54" height="54" rx="10" fill="#fff7ed" stroke="#e8590c" stroke-width="2.5"/>
+<rect x="548" y="100" width="34" height="34" rx="8" fill="#dbeafe" stroke="#0067c0" stroke-width="2"/><text x="565.0" y="122.78" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="17.0" font-weight="700" fill="#0067c0" text-anchor="middle">P</text>
+<rect x="608" y="100" width="34" height="34" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="625.0" y="122.78" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="17.0" font-weight="700" fill="#0369a1" text-anchor="middle">T</text>
+<rect x="678" y="100" width="34" height="34" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="695.0" y="122.78" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="17.0" font-weight="700" fill="#15803d" text-anchor="middle">J</text>
+<circle cx="596" cy="88" r="15" fill="#e8590c" stroke="#ffffff" stroke-width="2"/><text x="596" y="93" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<rect x="24" y="226" width="912" height="58" rx="12" fill="#e7ecf4" stroke="#c7d2e1" stroke-width="2"/>
+<rect x="374" y="238" width="34" height="34" rx="8" fill="#dbeafe" stroke="#0067c0" stroke-width="2"/><text x="391.0" y="260.78" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="17.0" font-weight="700" fill="#0067c0" text-anchor="middle">A</text>
+<rect x="422" y="238" width="34" height="34" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="439.0" y="260.78" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="17.0" font-weight="700" fill="#16a34a" text-anchor="middle">B</text>
+<rect x="470" y="238" width="34" height="34" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="487.0" y="260.78" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="17.0" font-weight="700" fill="#b45309" text-anchor="middle">C</text>
+<rect x="518" y="238" width="34" height="34" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="535.0" y="260.78" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="17.0" font-weight="700" fill="#6d28d9" text-anchor="middle">D</text>
+<rect x="766" y="236" width="46" height="38" rx="8" fill="#fff7ed" stroke="#e8590c" stroke-width="2.5"/>
+<polyline points="779,261 789,251 799,261" fill="none" stroke="#14213d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="816" cy="232" r="15" fill="#e8590c" stroke="#ffffff" stroke-width="2"/><text x="816" y="237" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<line x1="790" y1="236" x2="790" y2="194" stroke="#e8590c" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6"/>
+<text x="912" y="256" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#14213d" text-anchor="end">20.00</text>
+<text x="912" y="272" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="10" font-weight="400" fill="#52607a" text-anchor="end">31/12/2026</text>
+</svg>

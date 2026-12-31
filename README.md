@@ -3,7 +3,7 @@
 **Bahasa Indonesia** · [English](README.en.md)
 
 [![Rilis terbaru](https://img.shields.io/github/v/release/asqal90/TileKeeper?label=rilis%20terbaru)](https://github.com/asqal90/TileKeeper/releases/latest)
-[![Unduh](https://img.shields.io/badge/unduh-Windows-0078D6?logo=windows&logoColor=white)](https://github.com/asqal90/TileKeeper/releases)
+[![Unduh](https://img.shields.io/badge/unduh-Windows-0078D6?logo=windows&logoColor=white)](https://asqal90.github.io/TileKeeper/#pasang)
 [![Unduhan paket aplikasi](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ASQAL90/TileKeeper/badges/app-downloads.json&cacheSeconds=3600)](https://github.com/asqal90/TileKeeper/releases)
 [![Situs](https://img.shields.io/badge/situs-asqal90.github.io%2FTileKeeper-2ea44f)](https://asqal90.github.io/TileKeeper/)
 [![Lisensi](https://img.shields.io/badge/lisensi-MIT-blue.svg)](LICENSE)
@@ -40,8 +40,8 @@ Cocok buat monitoring SCADA dan aplikasi VNC/RDP, tapi bisa dipakai buat apa pun
 
 ## Cara pakai
 
-1. Unduh `TileKeeper.exe` dari Releases (butuh .NET Framework 4.8).
-2. Jalankan; ikon muncul di tray.
+1. Unduh `TileKeeper-win.zip` dari [halaman rilis](https://github.com/ASQAL90/TileKeeper/releases/latest) (butuh .NET Framework 4.8). TileKeeper tidak punya installer; ekstrak ZIP ke folder sendiri.
+2. Jalankan `TileKeeper.exe`; ikon muncul di tray.
 3. Klik kanan ikon → **Show**, buka tab **Keep Apps Running**, klik **Add...**, dan pilih `.lnk`, `.appref-ms`, `.rdp`, `.vnc`, atau `.exe`.
 4. Nyalakan **Keep Running** dan atur interval (15–30 detik sudah cukup).
 5. Buka tab **Arrange Windows**, centang aplikasi di layar yang diinginkan, atur **Rows**/**Cols**.
@@ -164,7 +164,7 @@ Perubahan utama v1.2.0:
 
 Rilis sebelumnya: [v1.0.0](https://github.com/ASQAL90/TileKeeper/releases/tag/v1.0.0).
 
-Butuh .NET Framework 4.8. Unsigned — SmartScreen mungkin memberi peringatan pertama kali jalan.
+Butuh .NET Framework 4.8. Build belum ditandatangani, jadi SmartScreen mungkin memberi peringatan pertama kali jalan: pilih **Info selengkapnya**, lalu **Jalankan saja** (di Windows berbahasa Inggris: **More info**, lalu **Run anyway**). Tidak ada installer; ekstrak ZIP ke folder sendiri lalu jalankan `TileKeeper.exe`. Langkah lengkapnya ada di [bagian cara memasang situs](https://asqal90.github.io/TileKeeper/#pasang). Kalau ada kendala, lihat [panduan kendala TileKeeper](https://asqal90.github.io/TileKeeper/panduan.html).
 
 ## Lisensi
 

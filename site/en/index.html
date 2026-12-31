@@ -97,6 +97,14 @@
   a:focus-visible, .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
   footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: .9rem; }
   footer a { color: inherit; }
+  ol.steps { padding-left: 1.2rem; color: var(--muted); }
+  ol.steps li { margin: 6px 0; }
+  details { margin: 10px 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
+  summary { cursor: pointer; font-weight: 600; color: var(--fg); }
+  details p { margin: 8px 0 0; color: var(--muted); }
+  .share-text { display: block; width: 100%; min-height: 6.5em; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 3px; background: var(--card); color: var(--fg); font: inherit; font-size: .92rem; resize: vertical; }
+  .copy-btn { cursor: pointer; font-family: inherit; }
+  .share-status { min-height: 1.4em; margin: 8px 0 0; color: var(--muted); font-size: .88rem; }
   @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 </style>
 <script type="application/ld+json">
@@ -113,7 +121,7 @@
       "operatingSystem": "Windows 10, Windows 11",
       "softwareVersion": "1.2.5",
       "inLanguage": "en",
-      "downloadUrl": "https://github.com/asqal90/TileKeeper/releases/latest",
+      "downloadUrl": "https://github.com/asqal90/TileKeeper/releases/latest/download/TileKeeper-win.zip",
       "screenshot": "https://asqal90.github.io/TileKeeper/screenshot-tray.png",
       "license": "https://github.com/asqal90/TileKeeper/blob/main/LICENSE",
       "sameAs": "https://github.com/ASQAL90/TileKeeper",
@@ -166,6 +174,41 @@
       <li><strong>Cleaner repository and source archives</strong>: internal presentation material and a duplicate HTML guide were removed; release source zips no longer carry internal documents.</li>
       <li><strong>Trimmed About credits</strong>: the author identity, contact details, and license remain. Window arrangement behavior and config format stay the same as v1.2.4.</li>
     </ul>
+  </section>
+
+  <section id="pasang">
+    <h2>How to install</h2>
+    <p><strong>Which file?</strong> TileKeeper comes only as a portable ZIP, with no installer. Extract it into its own folder and run <code>TileKeeper.exe</code>.</p>
+    <ol class="steps">
+      <li>Click <strong>Download for Windows</strong> to get <code>TileKeeper-win.zip</code>.</li>
+      <li>Extract it into its own folder, such as Documents, and run <code>TileKeeper.exe</code>. If SmartScreen appears, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+      <li>Right-click the TileKeeper tray icon, choose <strong>Show</strong>, then add programs in the <strong>Keep Apps Running</strong> or <strong>Arrange Windows</strong> tab.</li>
+    </ol>
+    <p>Still stuck? The <a href="guide.html">TileKeeper troubleshooting guide</a> has illustrated fixes for common problems.</p>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <details>
+      <summary>What does TileKeeper keep running?</summary>
+      <p>The programs or shortcuts you add. If a program stops, TileKeeper starts it again; its window goes back to the monitor and cell you set.</p>
+    </details>
+    <details>
+      <summary>What do I need?</summary>
+      <p>Windows 10/11 and .NET Framework 4.8. There is no installer; extract the ZIP and run <code>TileKeeper.exe</code>.</p>
+    </details>
+    <details>
+      <summary>Can it start when Windows starts?</summary>
+      <p>Yes. Put a TileKeeper shortcut in the Startup folder: press <code>Win+R</code>, type <code>shell:startup</code>, then paste the shortcut there.</p>
+    </details>
+    <details>
+      <summary>Does it replace VNC or RDP?</summary>
+      <p>No. TileKeeper keeps apps running and arranges their windows; your VNC or RDP viewer still opens the connection.</p>
+    </details>
+    <details>
+      <summary>Why does SmartScreen show a warning?</summary>
+      <p>TileKeeper releases are not signed yet. Choose <strong>More info</strong>, then <strong>Run anyway</strong>. Updates are checked from the <strong>Display &amp; Settings</strong> tab and only open the releases page in your browser.</p>
+    </details>
   </section>
 
   <img class="shot" src="../screenshot-tray.png" width="1200" height="675" alt="TileKeeper tray menu screenshot" loading="lazy" decoding="async">
@@ -235,7 +278,42 @@
     <p><a href="https://github.com/asqal90/TileKeeper/blob/main/docs/USER_GUIDE.md">User guide</a> · <a href="https://github.com/asqal90/TileKeeper">Source code</a></p>
   </section>
 
+  <section id="bagikan">
+    <h2>Share</h2>
+    <p>Copy this text and send it on WhatsApp or Telegram.</p>
+    <textarea class="share-text" id="share-tilekeeper" rows="4" readonly>TileKeeper is a Windows app that restarts programs that stop and puts their windows back on the monitors and grid cells you set. Made for SCADA, VNC, and RDP monitoring. Free. Download at https://asqal90.github.io/TileKeeper/en/</textarea>
+    <button type="button" class="btn copy-btn" data-copy-target="share-tilekeeper" data-status-target="share-tilekeeper-status" data-copied-label="Text copied." data-fallback-label="Text selected. Press Ctrl+C to copy.">Copy text</button>
+    <p class="share-status" id="share-tilekeeper-status" role="status"></p>
+  </section>
+
   <footer>Builds are unsigned. Windows SmartScreen may show a warning. More projects: <a href="https://asqal90.github.io/">ASQAL90</a> · <a href="https://asqal90.github.io/Pungkas/">Pungkas</a> · <a href="https://asqal90.github.io/PrayerAutomation/">Ayo Jama'ah!</a>.</footer>
 </main>
+<script>
+(function () {
+  var copyButtons = document.querySelectorAll('[data-copy-target]');
+  copyButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var target = document.getElementById(button.getAttribute('data-copy-target'));
+      if (!target) return;
+      var status = document.getElementById(button.getAttribute('data-status-target'));
+      var copiedLabel = button.getAttribute('data-copied-label') || button.textContent;
+      var fallbackLabel = button.getAttribute('data-fallback-label') || button.textContent;
+      function fallback() {
+        target.focus();
+        target.select();
+        button.textContent = fallbackLabel;
+        if (status) status.textContent = fallbackLabel;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(target.value).then(function () {
+          if (status) status.textContent = copiedLabel;
+        }).catch(fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
