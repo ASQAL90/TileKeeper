@@ -40,8 +40,8 @@ Cocok buat monitoring SCADA dan aplikasi VNC/RDP, tapi bisa dipakai buat apa pun
 
 ## Cara pakai
 
-1. Unduh `TileKeeper.exe` dari Releases (butuh .NET Framework 4.8).
-2. Jalankan; ikon muncul di tray.
+1. Unduh `TileKeeper-win.zip` dari [halaman rilis](https://github.com/ASQAL90/TileKeeper/releases/latest) (butuh .NET Framework 4.8). TileKeeper tidak punya installer; ekstrak ZIP ke folder sendiri.
+2. Jalankan `TileKeeper.exe`; ikon muncul di tray.
 3. Klik kanan ikon → **Show**, buka tab **Keep Apps Running**, klik **Add...**, dan pilih `.lnk`, `.appref-ms`, `.rdp`, `.vnc`, atau `.exe`.
 4. Nyalakan **Keep Running** dan atur interval (15–30 detik sudah cukup).
 5. Buka tab **Arrange Windows**, centang aplikasi di layar yang diinginkan, atur **Rows**/**Cols**.
@@ -164,7 +164,7 @@ Perubahan utama v1.2.0:
 
 Rilis sebelumnya: [v1.0.0](https://github.com/ASQAL90/TileKeeper/releases/tag/v1.0.0).
 
-Butuh .NET Framework 4.8. Unsigned — SmartScreen mungkin memberi peringatan pertama kali jalan.
+Butuh .NET Framework 4.8. Build belum ditandatangani, jadi SmartScreen mungkin memberi peringatan pertama kali jalan: pilih **Info selengkapnya**, lalu **Jalankan saja** (di Windows berbahasa Inggris: **More info**, lalu **Run anyway**). Tidak ada installer; ekstrak ZIP ke folder sendiri lalu jalankan `TileKeeper.exe`. Langkah lengkapnya ada di [bagian cara memasang situs](https://asqal90.github.io/TileKeeper/#pasang).
 
 ## Lisensi
 
