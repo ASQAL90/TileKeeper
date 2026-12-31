@@ -97,6 +97,14 @@
   a:focus-visible, .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
   footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: .9rem; }
   footer a { color: inherit; }
+  ol.steps { padding-left: 1.2rem; color: var(--muted); }
+  ol.steps li { margin: 6px 0; }
+  details { margin: 10px 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
+  summary { cursor: pointer; font-weight: 600; color: var(--fg); }
+  details p { margin: 8px 0 0; color: var(--muted); }
+  .share-text { display: block; width: 100%; min-height: 6.5em; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 3px; background: var(--card); color: var(--fg); font: inherit; font-size: .92rem; resize: vertical; }
+  .copy-btn { cursor: pointer; font-family: inherit; }
+  .share-status { min-height: 1.4em; margin: 8px 0 0; color: var(--muted); font-size: .88rem; }
   @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 </style>
 <script type="application/ld+json">
@@ -113,7 +121,7 @@
       "operatingSystem": "Windows 10, Windows 11",
       "softwareVersion": "1.2.5",
       "inLanguage": "en",
-      "downloadUrl": "https://github.com/asqal90/TileKeeper/releases/latest",
+      "downloadUrl": "https://github.com/asqal90/TileKeeper/releases/latest/download/TileKeeper-win.zip",
       "screenshot": "https://asqal90.github.io/TileKeeper/screenshot-tray.png",
       "license": "https://github.com/asqal90/TileKeeper/blob/main/LICENSE",
       "sameAs": "https://github.com/ASQAL90/TileKeeper",
@@ -166,6 +174,40 @@
       <li><strong>Repositori dan arsip source lebih bersih</strong>: materi presentasi internal dan panduan HTML duplikat dihapus; source zip rilis tidak lagi membawa dokumen internal.</li>
       <li><strong>Kredit aplikasi dirapikan</strong>: identitas pembuat, kontak, dan lisensi tetap ada. Perilaku penataan jendela dan format config tetap sama dengan v1.2.4.</li>
     </ul>
+  </section>
+
+  <section id="pasang">
+    <h2>Cara memasang</h2>
+    <p><strong>Pilih yang mana?</strong> TileKeeper hanya tersedia sebagai ZIP portabel, tanpa installer. Ekstrak ke folder sendiri lalu jalankan <code>TileKeeper.exe</code>.</p>
+    <ol class="steps">
+      <li>Klik <strong>Unduh untuk Windows</strong> untuk mengambil <code>TileKeeper-win.zip</code>.</li>
+      <li>Ekstrak ke folder sendiri, misalnya di Dokumen, lalu jalankan <code>TileKeeper.exe</code>. Kalau muncul peringatan SmartScreen, pilih <strong>Info selengkapnya</strong>, lalu <strong>Jalankan saja</strong>. Di Windows berbahasa Inggris, pilih <strong>More info</strong>, lalu <strong>Run anyway</strong>.</li>
+      <li>Klik kanan ikon tray TileKeeper, pilih <strong>Show</strong>, lalu tambahkan program di tab <strong>Keep Apps Running</strong> atau <strong>Arrange Windows</strong>.</li>
+    </ol>
+  </section>
+
+  <section id="faq">
+    <h2>Pertanyaan umum</h2>
+    <details>
+      <summary>Apa yang dijaga TileKeeper?</summary>
+      <p>Program atau shortcut yang kamu tambahkan. Kalau program berhenti, TileKeeper menjalankannya lagi; jendelanya dikembalikan ke monitor dan petak yang sudah diatur.</p>
+    </details>
+    <details>
+      <summary>Apa saja kebutuhannya?</summary>
+      <p>Windows 10/11 dan .NET Framework 4.8. Tidak perlu installer; ekstrak ZIP lalu jalankan <code>TileKeeper.exe</code>.</p>
+    </details>
+    <details>
+      <summary>Bisa jalan otomatis saat Windows menyala?</summary>
+      <p>Bisa. Simpan shortcut TileKeeper di folder Startup: tekan <code>Win+R</code>, ketik <code>shell:startup</code>, lalu tempel shortcut-nya.</p>
+    </details>
+    <details>
+      <summary>Apakah ini menggantikan VNC atau RDP?</summary>
+      <p>Tidak. TileKeeper menjaga aplikasi dan menata jendelanya; koneksi VNC atau RDP tetap dibuka oleh viewer masing-masing.</p>
+    </details>
+    <details>
+      <summary>Kenapa muncul peringatan SmartScreen?</summary>
+      <p>Rilis TileKeeper belum ditandatangani. Pilih <strong>Info selengkapnya</strong> (<strong>More info</strong>), lalu <strong>Jalankan saja</strong> (<strong>Run anyway</strong>). Pembaruan diperiksa dari tab <strong>Display &amp; Settings</strong> dan hanya membuka halaman rilis di browser.</p>
+    </details>
   </section>
 
   <img class="shot" src="screenshot-tray.png" width="1200" height="675" alt="Tangkapan layar menu tray TileKeeper" loading="lazy" decoding="async">
@@ -235,7 +277,42 @@
     <p><a href="https://github.com/asqal90/TileKeeper/blob/main/docs/USER_GUIDE.md">Panduan pengguna (bahasa Inggris)</a> · <a href="https://github.com/asqal90/TileKeeper">Kode sumber</a></p>
   </section>
 
+  <section id="bagikan">
+    <h2>Bagikan</h2>
+    <p>Salin teks ini lalu kirim lewat WhatsApp atau Telegram.</p>
+    <textarea class="share-text" id="share-tilekeeper" rows="4" readonly>TileKeeper: aplikasi tray Windows yang menjalankan ulang program yang mati dan mengembalikan jendelanya ke monitor serta petak yang sudah diatur. Cocok untuk monitoring SCADA, VNC, dan RDP. Gratis. Unduh di https://asqal90.github.io/TileKeeper/</textarea>
+    <button type="button" class="btn copy-btn" data-copy-target="share-tilekeeper" data-status-target="share-tilekeeper-status" data-copied-label="Teks sudah disalin." data-fallback-label="Teks dipilih. Salin dengan Ctrl+C.">Salin teks</button>
+    <p class="share-status" id="share-tilekeeper-status" role="status"></p>
+  </section>
+
   <footer>Rilisnya belum ditandatangani, jadi Windows SmartScreen mungkin menampilkan peringatan saat pertama kali dijalankan. Proyek lain: <a href="https://asqal90.github.io/">ASQAL90</a> · <a href="https://asqal90.github.io/Pungkas/">Pungkas</a> · <a href="https://asqal90.github.io/PrayerAutomation/">Ayo Jama'ah!</a>.</footer>
 </main>
+<script>
+(function () {
+  var copyButtons = document.querySelectorAll('[data-copy-target]');
+  copyButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var target = document.getElementById(button.getAttribute('data-copy-target'));
+      if (!target) return;
+      var status = document.getElementById(button.getAttribute('data-status-target'));
+      var copiedLabel = button.getAttribute('data-copied-label') || button.textContent;
+      var fallbackLabel = button.getAttribute('data-fallback-label') || button.textContent;
+      function fallback() {
+        target.focus();
+        target.select();
+        button.textContent = fallbackLabel;
+        if (status) status.textContent = fallbackLabel;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(target.value).then(function () {
+          if (status) status.textContent = copiedLabel;
+        }).catch(fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
