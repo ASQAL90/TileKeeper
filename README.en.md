@@ -4,7 +4,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/asqal90/TileKeeper?label=latest%20release)](https://github.com/asqal90/TileKeeper/releases/latest)
 [![Download](https://img.shields.io/badge/download-Windows-0078D6?logo=windows&logoColor=white)](https://github.com/asqal90/TileKeeper/releases)
-[![Latest release downloads](https://img.shields.io/github/downloads/asqal90/TileKeeper/latest/total?label=latest%20release%20downloads&logo=github)](https://github.com/asqal90/TileKeeper/releases)
+[![App package downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ASQAL90/TileKeeper/badges/app-downloads-en.json)](https://github.com/asqal90/TileKeeper/releases)
 [![Website](https://img.shields.io/badge/website-asqal90.github.io%2FTileKeeper-2ea44f)](https://asqal90.github.io/TileKeeper/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white)](https://github.com/asqal90/TileKeeper/releases)
